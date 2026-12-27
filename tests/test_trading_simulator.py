@@ -23,6 +23,7 @@ from stock_project.trading.simulator import (
     REPORT_FILENAME,
     SimulationSettings,
     buy_and_hold_actions,
+    run_confidence_scaled_simulation,
     main,
     momentum_actions,
     run_benchmarks,
@@ -161,6 +162,46 @@ def test_sessions_must_be_chronological():
     prices = frame([("2020-01-03", 10.0, 11.0), ("2020-01-02", 10.0, 11.0)])
     with pytest.raises(DataSourceError, match="ascending chronological order"):
         run_simulation(prices, [ACTION_HOLD, ACTION_HOLD], settings())
+
+
+def test_confidence_scaled_buys_fewer_shares_at_lower_confidence():
+    sessions = pd.DataFrame(
+        {
+            "session_date": ["2022-01-03", "2022-01-04", "2022-01-05"],
+            "open": [100.0, 100.0, 100.0],
+            "close": [100.0, 100.0, 100.0],
+        }
+    )
+    settings = SimulationSettings(initial_capital=10_000.0, transaction_cost_bps=0.0, position_fraction=1.0)
+    # p=0.55 -> 10% exposure (10 shares); p=0.80 -> 60% exposure (60 shares); p=0.45 -> 0% (0 shares)
+    result = run_confidence_scaled_simulation(
+        sessions, [0.55, 0.80, 0.45], settings, stop_loss_pct=None, take_profit_pct=None
+    )
+    shares = result["equity"]["shares_after"].tolist()
+    assert shares == [10, 60, 0]
+    assert shares[0] < shares[1]
+    assert result["final_cash"] == pytest.approx(10_000.0)
+
+
+def test_confidence_scaled_triggers_stop_loss_and_take_profit():
+    sessions = pd.DataFrame(
+        {
+            "session_date": ["2022-01-03", "2022-01-04"],
+            "open": [100.0, 100.0],
+            "high": [101.0, 105.0],
+            "low": [97.0, 99.5],
+            "close": [98.0, 104.0],
+        }
+    )
+    settings = SimulationSettings(initial_capital=10_000.0, transaction_cost_bps=0.0, position_fraction=1.0)
+    result = run_confidence_scaled_simulation(
+        sessions, [0.75, 0.75], settings, stop_loss_pct=0.02, take_profit_pct=0.04
+    )
+    reasons = result["equity"]["reason"].tolist()
+    assert reasons == ["stop_loss", "take_profit"]
+    assert result["summary"]["stop_loss_count"] == 1
+    assert result["summary"]["take_profit_count"] == 1
+    assert result["equity"]["shares_after"].tolist() == [0, 0]
 
 
 def test_replay_is_deterministic():

@@ -165,7 +165,13 @@ export function LiveReplay({
     .filter((r) => r.executed && r.action_name === "buy")
     .map((r) => ({ ...r, ...(byDate[r.session_date] || {}) }));
   const execSells = stratWindow
-    .filter((r) => r.executed && r.action_name === "sell")
+    .filter((r) => r.executed && r.action_name === "sell" && r.reason !== "stop_loss" && r.reason !== "take_profit")
+    .map((r) => ({ ...r, ...(byDate[r.session_date] || {}) }));
+  const execStopLoss = stratWindow
+    .filter((r) => r.executed && r.reason === "stop_loss")
+    .map((r) => ({ ...r, ...(byDate[r.session_date] || {}) }));
+  const execTakeProfit = stratWindow
+    .filter((r) => r.executed && r.reason === "take_profit")
     .map((r) => ({ ...r, ...(byDate[r.session_date] || {}) }));
 
   const tradeTrace = (
@@ -211,6 +217,8 @@ export function LiveReplay({
     candleTrace,
     tradeTrace(execBuys, "Buy", palette.accent),
     tradeTrace(execSells, "Sell", palette.down),
+    tradeTrace(execStopLoss, "Stop loss", palette.down),
+    tradeTrace(execTakeProfit, "Take profit", palette.up),
   ];
 
   const portfolioData: Record<string, unknown>[] = [
@@ -470,7 +478,8 @@ export function LiveReplay({
               {agentActionText(
                 curStratRow?.action_name,
                 curStratRow?.executed,
-                curStratRow?.shares_after
+                curStratRow?.shares_after,
+                curStratRow?.reason
               )}
             </p>
           </div>

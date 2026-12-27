@@ -154,6 +154,12 @@ def feature_definitions(
     definitions[f"volume_ratio_{volume_window}"] = f"volume[t-1] / mean(volume[t-{volume_window} .. t-1]) at close t-1"
     definitions["intraday_range"] = "(high - low) / close at t-1"
     definitions["overnight_gap"] = "open[t-1] / close[t-2] - 1 (gap into session t-1)"
+    definitions["macd_hist"] = "(EMA_12 - EMA_26 - Signal_9) / close at t-1 (normalised MACD histogram)"
+    definitions["bb_pct_b"] = "(close - BB_lower_20) / (BB_upper_20 - BB_lower_20) at t-1 (Bollinger %B)"
+    definitions["bb_bandwidth"] = "(BB_upper_20 - BB_lower_20) / BB_middle_20 at t-1 (Bollinger bandwidth)"
+    definitions["pattern_doji"] = "1.0 if |close - open| <= 0.10 * (high - low) at t-1 else 0.0 (Doji indecision candle)"
+    definitions["pattern_bull_engulf"] = "1.0 if bar t-1 is a bullish engulfing candle over t-2 else 0.0"
+    definitions["pattern_bear_engulf"] = "1.0 if bar t-1 is a bearish engulfing candle over t-2 else 0.0"
     return definitions
 
 
@@ -207,8 +213,41 @@ def build_market_features(
     indicators[f"rsi_{rsi_window}"] = rsi(close, rsi_window)
     indicators[f"volatility_{volatility_window}"] = rolling_volatility(close, volatility_window)
     indicators[f"volume_ratio_{volume_window}"] = volume_ratio(working["volume"].astype("float64"), volume_window)
-    indicators["intraday_range"] = intraday_range(working["high"].astype("float64"), working["low"].astype("float64"), close)
-    indicators["overnight_gap"] = overnight_gap(working["open"].astype("float64"), close)
+    open_ = working["open"].astype("float64")
+    high = working["high"].astype("float64")
+    low = working["low"].astype("float64")
+    indicators["intraday_range"] = intraday_range(high, low, close)
+    indicators["overnight_gap"] = overnight_gap(open_, close)
+
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+    macd_line = ema12 - ema26
+    macd_signal = macd_line.ewm(span=9, adjust=False).mean()
+    indicators["macd_hist"] = (macd_line - macd_signal) / close
+
+    bb_mid = close.rolling(window=20).mean()
+    bb_std = close.rolling(window=20).std(ddof=1)
+    bb_upper = bb_mid + 2.0 * bb_std
+    bb_lower = bb_mid - 2.0 * bb_std
+    bb_width = bb_upper - bb_lower
+    indicators["bb_pct_b"] = ((close - bb_lower) / bb_width.where(bb_width > 0.0)).where(bb_width > 0.0, 0.5).where(bb_mid.notna())
+    indicators["bb_bandwidth"] = (bb_width / bb_mid).where(bb_mid.notna())
+
+    bar_range = high - low
+    body_ratio = (close - open_).abs() / bar_range.where(bar_range > 0.0)
+    indicators["pattern_doji"] = (body_ratio <= 0.10).where(bar_range > 0.0, True).astype("float64")
+    indicators["pattern_bull_engulf"] = (
+        (close.shift(1) < open_.shift(1))
+        & (close > open_)
+        & (open_ <= close.shift(1))
+        & (close >= open_.shift(1))
+    ).astype("float64")
+    indicators["pattern_bear_engulf"] = (
+        (close.shift(1) > open_.shift(1))
+        & (close < open_)
+        & (open_ >= close.shift(1))
+        & (close <= open_.shift(1))
+    ).astype("float64")
 
     feature_columns = list(indicators)
     # Invariant 2: an indicator known at the close of bar s belongs to the row that

@@ -52,6 +52,7 @@ from .simulator import (
     SimulationSettings,
     buy_and_hold_actions,
     momentum_actions,
+    run_confidence_scaled_simulation,
     run_simulation,
     settings_from_config,
 )
@@ -112,6 +113,8 @@ def load_dataset(
         {
             "session_date": timestamps.dt.strftime("%Y-%m-%d"),
             "open": market["open"].astype("float64"),
+            "high": market["high"].astype("float64") if "high" in market.columns else market["open"].astype("float64"),
+            "low": market["low"].astype("float64") if "low" in market.columns else market["open"].astype("float64"),
             "close": market["close"].astype("float64"),
         }
     )
@@ -252,7 +255,7 @@ def run_rl(config: Config, *, root: Path | None = None, write: bool = True) -> d
         validation_fraction=config.splits.validation_fraction,
     )
 
-    sessions = features[["session_date", "open", "close"]].reset_index(drop=True)
+    sessions = features[["session_date", "open", "high", "low", "close"]].reset_index(drop=True)
     raw = features[feature_columns].to_numpy(dtype=np.float64)
 
     train_slice = slice(split.train.start, split.train.stop)
@@ -346,6 +349,21 @@ def run_rl(config: Config, *, root: Path | None = None, write: bool = True) -> d
     benchmark_evaluations = {
         name: _evaluate(actions, test_sessions, settings) for name, actions in benchmark_actions.items()
     }
+    pred_file = results_dir(root) / "phase4_test_predictions.csv"
+    if pred_file.exists():
+        preds = pd.read_csv(pred_file)
+        merged_preds = test_sessions[["session_date"]].merge(
+            preds[["session_date", "probability_up_market_news"]],
+            on="session_date",
+            how="inner",
+            validate="one_to_one",
+        )
+        if len(merged_preds) == len(test_sessions):
+            benchmark_evaluations["confidence_scaled"] = run_confidence_scaled_simulation(
+                test_sessions,
+                merged_preds["probability_up_market_news"].tolist(),
+                settings,
+            )
     benchmarks = {
         name: _strategy_entry(name, evaluation, settings)
         for name, evaluation in benchmark_evaluations.items()
@@ -472,7 +490,7 @@ def run_rl(config: Config, *, root: Path | None = None, write: bool = True) -> d
         },
         {
             "name": "benchmarks_present",
-            "passed": set(benchmarks) == {"buy_and_hold", f"momentum_{MOMENTUM_WINDOW}", "cash"},
+            "passed": {"buy_and_hold", f"momentum_{MOMENTUM_WINDOW}", "cash"}.issubset(benchmarks),
             "detail": "buy-and-hold, the 5-session momentum rule and an all-cash floor share the test period",
         },
     ]

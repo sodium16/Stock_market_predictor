@@ -89,7 +89,7 @@ def test_run_writes_artifacts_and_holds_test_out(
     assert len(on_disk["checks"]) == 15
     assert not [check for check in on_disk["checks"] if not check["passed"]], on_disk["checks"]
     assert on_disk["next_step"].startswith("Phase 7")
-    assert set(on_disk["test"]["benchmarks"]) == {"buy_and_hold", "momentum_5", "cash"}
+    assert set(on_disk["test"]["benchmarks"]) == {"buy_and_hold", "momentum_5", "cash", "confidence_scaled"}
     assert len(on_disk["test"]["agent"]["per_seed"]) == len(config.rl.seeds)
 
     periods = on_disk["splits"]["periods"]
@@ -99,7 +99,7 @@ def test_run_writes_artifacts_and_holds_test_out(
     assert periods["validation"]["last_session"] < periods["test"]["first_session"]
 
     values = pd.read_csv(tmp_path / "reports" / "experiment_results" / VALUES_FILENAME)
-    expected_strategies = {"ppo_seed_0", "ppo_seed_1", "buy_and_hold", "momentum_5", "cash"}
+    expected_strategies = {"ppo_seed_0", "ppo_seed_1", "buy_and_hold", "momentum_5", "cash", "confidence_scaled"}
     assert set(values["strategy"]) == expected_strategies
     assert len(values) == periods["test"]["rows"] * len(expected_strategies)
     assert report["test"]["agent"]["aggregate"]["mean_total_return"] == 0.0

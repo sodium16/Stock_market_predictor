@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-21T14:03:54Z",
+  "generated_at_utc": "2026-12-27T18:46:16Z",
   "phase": 6,
   "phase_name": "Reinforcement learning",
   "config": {
@@ -32,7 +32,7 @@
       }
     },
     "nlp": {
-      "text_scope": "headline",
+      "text_scope": "headline+description",
       "taxonomy_version": "1.1",
       "sentiment_mode": "lexicon",
       "review_sample_size": 200,
@@ -58,12 +58,11 @@
       "validation_fraction": 0.15
     },
     "model": {
-      "type": "logistic_regression",
+      "type": "ensemble",
       "c_values": [
         0.01,
-        0.1,
-        1.0,
-        10.0
+        0.03,
+        0.1
       ],
       "max_iter": 2000,
       "selection_metric": "balanced_accuracy"
@@ -219,11 +218,11 @@
           "batch_size": 64
         },
         "validation": {
-          "total_return": -0.001736,
-          "sharpe_ratio": 0.060745,
-          "max_drawdown": 0.122623,
-          "number_of_trades": 19,
-          "total_transaction_costs": 1951.92627
+          "total_return": -0.005748,
+          "sharpe_ratio": 0.028703,
+          "max_drawdown": 0.13139,
+          "number_of_trades": 3,
+          "total_transaction_costs": 290.214024
         }
       },
       {
@@ -236,11 +235,11 @@
           "batch_size": 64
         },
         "validation": {
-          "total_return": 0.014059,
-          "sharpe_ratio": 0.200985,
-          "max_drawdown": 0.121161,
-          "number_of_trades": 11,
-          "total_transaction_costs": 1151.503605
+          "total_return": 0.007716,
+          "sharpe_ratio": 0.146206,
+          "max_drawdown": 0.128585,
+          "number_of_trades": 9,
+          "total_transaction_costs": 927.839912
         }
       }
     ],
@@ -268,15 +267,15 @@
           "first_session": "2022-04-12",
           "last_session": "2022-12-30",
           "initial_capital": 100000.0,
-          "final_value": 100843.770893,
-          "total_return": 0.008438,
-          "number_of_trades": 29,
-          "total_transaction_costs": 2776.131878,
-          "max_drawdown": 0.148468,
-          "final_cash": 264.682819,
-          "final_shares": 263,
-          "peak_value": 101843.175709,
-          "sharpe_ratio": 0.159625,
+          "final_value": 92454.154039,
+          "total_return": -0.075458,
+          "number_of_trades": 39,
+          "total_transaction_costs": 3522.751906,
+          "max_drawdown": 0.198262,
+          "final_cash": 288.525804,
+          "final_shares": 241,
+          "peak_value": 100573.06278,
+          "sharpe_ratio": -0.398615,
           "seed": 0
         },
         {
@@ -285,15 +284,15 @@
           "first_session": "2022-04-12",
           "last_session": "2022-12-30",
           "initial_capital": 100000.0,
-          "final_value": 91864.233141,
-          "total_return": -0.081358,
-          "number_of_trades": 35,
-          "total_transaction_costs": 3354.009748,
-          "max_drawdown": 0.146384,
-          "final_cash": 81.034899,
-          "final_shares": 240,
-          "peak_value": 101683.108356,
-          "sharpe_ratio": -0.554738,
+          "final_value": 90510.038774,
+          "total_return": -0.0949,
+          "number_of_trades": 41,
+          "total_transaction_costs": 3694.928389,
+          "max_drawdown": 0.173379,
+          "final_cash": 256.560502,
+          "final_shares": 236,
+          "peak_value": 100000.0,
+          "sharpe_ratio": -0.777355,
           "seed": 1
         },
         {
@@ -302,27 +301,27 @@
           "first_session": "2022-04-12",
           "last_session": "2022-12-30",
           "initial_capital": 100000.0,
-          "final_value": 92461.992013,
-          "total_return": -0.07538,
-          "number_of_trades": 13,
-          "total_transaction_costs": 1210.477134,
-          "max_drawdown": 0.196023,
-          "final_cash": 296.363778,
-          "final_shares": 241,
-          "peak_value": 101498.411387,
-          "sharpe_ratio": -0.324634,
+          "final_value": 105415.134532,
+          "total_return": 0.054151,
+          "number_of_trades": 37,
+          "total_transaction_costs": 3673.482014,
+          "max_drawdown": 0.139224,
+          "final_cash": 246.886547,
+          "final_shares": 275,
+          "peak_value": 112364.979143,
+          "sharpe_ratio": 0.451346,
           "seed": 2
         }
       ],
       "aggregate": {
         "seeds": 3,
-        "mean_total_return": -0.049433,
-        "std_total_return": 0.050207,
-        "min_total_return": -0.081358,
-        "max_total_return": 0.008438,
-        "mean_sharpe_ratio": -0.239916,
-        "mean_number_of_trades": 25.667,
-        "mean_total_transaction_costs": 2446.87292
+        "mean_total_return": -0.038736,
+        "std_total_return": 0.081027,
+        "min_total_return": -0.0949,
+        "max_total_return": 0.054151,
+        "mean_sharpe_ratio": -0.241541,
+        "mean_number_of_trades": 39.0,
+        "mean_total_transaction_costs": 3630.387436
       }
     },
     "benchmarks": {
@@ -373,6 +372,26 @@
         "final_shares": 0,
         "peak_value": 100000.0,
         "sharpe_ratio": null
+      },
+      "confidence_scaled": {
+        "strategy": "confidence_scaled",
+        "sessions": 182,
+        "first_session": "2022-04-12",
+        "last_session": "2022-12-30",
+        "initial_capital": 100000.0,
+        "final_value": 98702.955547,
+        "total_return": -0.01297,
+        "number_of_trades": 148,
+        "total_transaction_costs": 1100.375952,
+        "max_drawdown": 0.023764,
+        "final_cash": 98702.955547,
+        "final_shares": 0,
+        "peak_value": 100418.288758,
+        "stop_loss_count": 17,
+        "take_profit_count": 0,
+        "stop_loss_pct": 0.02,
+        "take_profit_pct": 0.04,
+        "sharpe_ratio": -0.915059
       }
     }
   },

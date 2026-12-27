@@ -86,10 +86,10 @@ export default function ModelsPage() {
           Model comparison
         </h2>
         <p>
-          <strong>Adding news gave a modest lift with the ensemble</strong> — balanced accuracy
-          moved from {m.market_only.balanced_accuracy.toFixed(3)} to{" "}
-          {newsModel.balanced_accuracy.toFixed(3)} on {totalDays} unseen sessions (66 of which,
-          after 27 Sep 2022, had no news data).
+          <strong>Adding news did not improve over classic market patterns</strong> — balanced
+          accuracy was {newsModel.balanced_accuracy.toFixed(3)} with news vs.{" "}
+          {m.market_only.balanced_accuracy.toFixed(3)} market-only on {totalDays} unseen
+          sessions (66 of which, after 27 Sep 2022, had no news data).
         </p>
       </header>
 

@@ -4,6 +4,7 @@ export const STRATEGY_NAMES: Record<string, string> = {
   ppo_seed_2: "Agent, run 3",
   buy_and_hold: "Buy and hold",
   momentum_5: "5-day momentum",
+  confidence_scaled: "Confidence-scaled",
   cash: "Cash",
 };
 
@@ -47,9 +48,16 @@ export function formatDate(isoDate: string | null | undefined): string {
 export function agentActionText(
   actionName: string | undefined,
   executed: boolean | undefined,
-  sharesAfter: number | undefined
+  sharesAfter: number | undefined,
+  reason?: string
 ): string {
   const shares = sharesAfter ?? 0;
+  if (reason === "stop_loss") {
+    return "Stop loss triggered (2%), exited to cash";
+  }
+  if (reason === "take_profit") {
+    return "Take profit triggered (4%), exited to cash";
+  }
   if (!actionName || actionName === "hold") {
     return `Hold, ${shares} shares`;
   }

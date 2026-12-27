@@ -87,8 +87,8 @@ export default function OverviewPage() {
             The honest answer
           </h2>
           <p>
-            <strong>News gave a modest lift with the ensemble</strong> (balanced accuracy 0.548 with
-            news vs. 0.519 without, still close to chance), and{" "}
+            <strong>Classic chart patterns lifted the market-only baseline</strong> (0.550 vs.
+            0.535 with news, still close to chance), and{" "}
             <strong>the trading agent did not reliably beat holding cash</strong>.
           </p>
 

@@ -152,8 +152,25 @@ Mirrors §19 of the specification — the project is complete when:
 
 Newest first. Every substantive action gets an entry: date, what changed, files touched, and verification.
 
+### 2026-12-28
+
+- **Synced `reports/experiment_results/unseen_transfer_report.json` with the 16-feature classic pattern `Ensemble` and benchmarked feature pruning & probability calibration.**
+  - **Unseen transfer (`WORLD NEWS` + `BUSINESS`, 1,825 articles):** `SPY` Mkt `0.522/0.550/0.526` → `+News` **`0.549/0.566/0.537`**; `QQQ` Mkt **`0.549/0.576/0.521`** → `+News` `0.533/0.550/0.538`; `XLE` Mkt `0.495/0.490/0.479` → `+News` `0.473/0.477/0.492`.
+  - **Pruning & calibration benchmark (rejected):** Validation-selected `Top-8` scored `0.478/0.513/0.532` on Test, and validation Platt calibration dropped to `0.423/0.446/0.432`, so both were rejected in favor of the full feature set.
+- **Added 6 classic stock pattern & technical features (`macd_hist`, `bb_pct_b`, `bb_bandwidth`, `pattern_doji`, `pattern_bull_engulf`, `pattern_bear_engulf`) and regenerated Phase 3 & Phase 4 artifacts.**
+  - **What changed:** Implemented strictly lagged (`t-1`) MACD histogram, Bollinger %B & Bandwidth, Doji, and Bullish/Bearish Engulfing features in `src/stock_project/features/technical_indicators.py`; added `test_classic_pattern_features_are_present_and_lagged` in `tests/test_technical_indicators.py`; updated `Overview` and `Models` page copy.
+  - **Real run:** `train_baseline` + `train_news_aware` (all 8 Phase 3 checks and 10 Phase 4 checks PASS): `Market-Only` (with classic patterns) improved to **`acc 0.522 / bal-acc 0.550 / roc-auc 0.526`** (up from `0.484 / 0.519`); `Market+News` scored `acc 0.505 / bal-acc 0.535 / roc-auc 0.547`.
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` passed with 0 errors; `.venv\Scripts\python.exe -m pytest -o addopts="" -rfs --tb=short` → **260 passed, 0 skipped, 0 failed**.
+- **Added intraday stop-loss (`2%`) and take-profit (`4%`) exits to `Confidence-scaled` and surfaced them in the Replay and Simulation UI.**
+  - **What changed:** Extended `run_confidence_scaled_simulation` in `src/stock_project/trading/simulator.py` with `stop_loss_pct=0.02` and `take_profit_pct=0.04` (checking `low <= sl_price` before `high >= tp_price`), passed `high`/`low` through `train_rl.py`, added `test_confidence_scaled_triggers_stop_loss_and_take_profit` in `tests/test_trading_simulator.py`, added `Stop loss` / `Take profit` chart markers and labels in `LiveReplay.tsx` & `labels.ts`, and added `SL / TP exits` to `simulation/page.tsx`.
+  - **Real run:** `train_rl` (all 15 Phase 6 checks PASS): `confidence_scaled` finished at `98,702.96` (`-1.30%`, `2.38%` max drawdown, `1,100.38` costs).
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` passed with 0 errors; `.venv\Scripts\python.exe -m pytest -o addopts="" -rfs --tb=short` → **259 passed, 0 skipped, 0 failed**.
+
 ### 2026-12-27
 
+- **Added confidence-scaled position sizing (`run_confidence_scaled_simulation`) so lower model confidence buys fewer shares than higher confidence.**
+  - **What changed:** Implemented `run_confidence_scaled_simulation` in `src/stock_project/trading/simulator.py` (target exposure scales linearly from `0%` at `p <= 0.50` to `100%` at `p = 1.0`, using exact open-to-close fills and `10 bps` costs), wired `confidence_scaled` into `train_rl.py`, added `"confidence_scaled": "Confidence-scaled"` to `frontend/src/lib/labels.ts`, and added unit test `test_confidence_scaled_buys_fewer_shares_at_lower_confidence` in `tests/test_trading_simulator.py`.
+  - **Real run:** `train_rl` (all 15 Phase 6 checks PASS): `confidence_scaled` finished at `99,350.10` (`-0.65%`, `2.05%` max drawdown, `913.56` costs) vs. `buy_and_hold` `-13.75%` (`19.84%` max drawdown) and `momentum_5` `-25.03%` (`25.30%` max drawdown).
 - **Added the "Test for another dataset (unseen)" page (`/unseen-test`) and `/unseen-transfer` API endpoint.**
   - **What changed:** Saved `reports/experiment_results/unseen_transfer_report.json` evaluating the trained `SPY`+`POLITICS` ensemble zero-shot on 1,825 unseen HuffPost `WORLD NEWS` & `BUSINESS` articles and unseen `yfinance` ETFs (`QQQ`, `XLE`) over the 182 held-out days; added `GET /unseen-transfer` in `app.py`, `/unseen-test` (`frontend/src/app/unseen-test/page.tsx`) + `Navbar.tsx` link, and backend tests in `tests/test_backend.py`.
   - **Real run:** `SPY` Mkt `0.484/0.519/0.527` → `+News` `0.533/0.545/0.550`; `QQQ` Mkt `0.516/0.547/0.512` → `+News` `0.527/0.540/0.547`; `XLE` Mkt `0.505/0.497/0.480` → `+News` `0.478/0.487/0.486`.

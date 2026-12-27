@@ -257,6 +257,188 @@ def run_simulation(
     }
 
 
+def run_confidence_scaled_simulation(
+    sessions: pd.DataFrame,
+    probabilities: Sequence[float],
+    settings: SimulationSettings,
+    *,
+    threshold: float = 0.5,
+    full_confidence: float = 1.0,
+    stop_loss_pct: float | None = 0.02,
+    take_profit_pct: float | None = 0.04,
+) -> dict[str, Any]:
+    """Scale target exposure linearly with model confidence, with optional SL/TP exits."""
+    if not 0.0 <= threshold < full_confidence <= 1.0:
+        raise ValueError("expected 0 <= threshold < full_confidence <= 1")
+    if stop_loss_pct is not None and not 0.0 < stop_loss_pct < 1.0:
+        raise ValueError("stop_loss_pct must be in (0, 1)")
+    if take_profit_pct is not None and take_profit_pct <= 0.0:
+        raise ValueError("take_profit_pct must be positive")
+    working, _ = _prepare_sessions(sessions)
+    if len(probabilities) != len(working):
+        raise ValueError(f"expected {len(working)} probabilities, got {len(probabilities)}")
+
+    highs = (
+        sessions["high"].reset_index(drop=True).astype("float64")
+        if "high" in sessions.columns
+        else working[["open", "close"]].max(axis=1)
+    )
+    lows = (
+        sessions["low"].reset_index(drop=True).astype("float64")
+        if "low" in sessions.columns
+        else working[["open", "close"]].min(axis=1)
+    )
+
+    cash = float(settings.initial_capital)
+    shares = 0
+    entry_price = 0.0
+    total_costs = 0.0
+    stop_loss_count = 0
+    take_profit_count = 0
+    cost_rate = settings.transaction_cost_bps / 10_000.0
+    rows: list[dict[str, object]] = []
+
+    for idx, (session_date, open_price_raw, close_price_raw, prob_raw) in enumerate(
+        zip(working["session_date"], working["open"], working["close"], probabilities)
+    ):
+        open_price = float(open_price_raw)
+        close_price = float(close_price_raw)
+        bar_high = float(highs.iloc[idx])
+        bar_low = float(lows.iloc[idx])
+        prob = float(prob_raw)
+        shares_before = shares
+
+        equity_open = cash + shares * open_price
+        if prob <= threshold:
+            target_frac = 0.0
+        else:
+            scale = min(1.0, (prob - threshold) / (full_confidence - threshold))
+            target_frac = scale * settings.position_fraction
+
+        target_shares = int(math.floor((equity_open * target_frac) / (open_price * (1.0 + cost_rate))))
+        diff = target_shares - shares
+        trade_shares = 0
+        trade_notional = 0.0
+        transaction_cost = 0.0
+        executed = False
+
+        if diff > 0:
+            max_affordable = int(math.floor(cash / (open_price * (1.0 + cost_rate))))
+            buy_shares = min(diff, max_affordable)
+            if buy_shares > 0:
+                trade_shares = buy_shares
+                trade_notional = buy_shares * open_price
+                transaction_cost = trade_notional * cost_rate
+                cash -= trade_notional + transaction_cost
+                if cash < 0 and math.isclose(cash, 0.0, abs_tol=1e-9):
+                    cash = 0.0
+                if shares == 0:
+                    entry_price = open_price
+                else:
+                    entry_price = ((shares * entry_price) + (buy_shares * open_price)) / (shares + buy_shares)
+                shares += buy_shares
+                total_costs += transaction_cost
+                executed = True
+                action, action_name, reason = ACTION_BUY, ACTION_NAMES[ACTION_BUY], "bought"
+            else:
+                action, action_name, reason = ACTION_HOLD, ACTION_NAMES[ACTION_HOLD], "unaffordable"
+        elif diff < 0:
+            sell_shares = -diff
+            trade_shares = sell_shares
+            trade_notional = sell_shares * open_price
+            transaction_cost = trade_notional * cost_rate
+            cash += trade_notional - transaction_cost
+            shares -= sell_shares
+            if shares == 0:
+                entry_price = 0.0
+            total_costs += transaction_cost
+            executed = True
+            action, action_name, reason = ACTION_SELL, ACTION_NAMES[ACTION_SELL], "sold"
+        else:
+            action, action_name, reason = ACTION_HOLD, ACTION_NAMES[ACTION_HOLD], "hold"
+
+        # Intraday stop-loss / take-profit check (conservative: stop-loss checked first).
+        if shares > 0 and entry_price > 0.0:
+            sl_price = entry_price * (1.0 - stop_loss_pct) if stop_loss_pct is not None else None
+            tp_price = entry_price * (1.0 + take_profit_pct) if take_profit_pct is not None else None
+            exit_price = None
+            exit_reason = None
+            if sl_price is not None and bar_low <= sl_price:
+                exit_price = min(open_price, sl_price)
+                exit_reason = "stop_loss"
+                stop_loss_count += 1
+            elif tp_price is not None and bar_high >= tp_price:
+                exit_price = max(open_price, tp_price)
+                exit_reason = "take_profit"
+                take_profit_count += 1
+
+            if exit_price is not None and exit_reason is not None:
+                sl_notional = shares * exit_price
+                sl_cost = sl_notional * cost_rate
+                cash += sl_notional - sl_cost
+                total_costs += sl_cost
+                trade_shares += shares
+                trade_notional += sl_notional
+                transaction_cost += sl_cost
+                shares = 0
+                entry_price = 0.0
+                executed = True
+                action, action_name, reason = ACTION_SELL, ACTION_NAMES[ACTION_SELL], exit_reason
+
+        position_value = shares * close_price
+        rows.append(
+            {
+                "session_date": str(session_date),
+                "price_open": open_price,
+                "price_close": close_price,
+                "action": action,
+                "action_name": action_name,
+                "executed": executed,
+                "reason": reason,
+                "shares_before": shares_before,
+                "shares_after": shares,
+                "trade_shares": trade_shares,
+                "trade_notional": trade_notional,
+                "transaction_cost": transaction_cost,
+                "cash": cash,
+                "position_value": position_value,
+                "portfolio_value": cash + position_value,
+            }
+        )
+
+    equity = pd.DataFrame(rows)[
+        [
+            "session_date",
+            "price_open",
+            "price_close",
+            "action",
+            "action_name",
+            "executed",
+            "reason",
+            "shares_before",
+            "shares_after",
+            "trade_shares",
+            "trade_notional",
+            "transaction_cost",
+            "cash",
+            "position_value",
+            "portfolio_value",
+        ]
+    ]
+    summary = summary_metrics(equity, settings)
+    summary["stop_loss_count"] = stop_loss_count
+    summary["take_profit_count"] = take_profit_count
+    summary["stop_loss_pct"] = stop_loss_pct
+    summary["take_profit_pct"] = take_profit_pct
+    return {
+        "equity": equity,
+        "summary": summary,
+        "final_cash": cash,
+        "final_shares": shares,
+        "total_costs": total_costs,
+    }
+
+
 def summary_metrics(equity: pd.DataFrame, settings: SimulationSettings) -> dict[str, Any]:
     """Return, trades, costs and drawdown of one completed equity path."""
     values = equity["portfolio_value"].astype("float64").to_numpy()

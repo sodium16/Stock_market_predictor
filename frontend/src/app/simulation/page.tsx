@@ -14,6 +14,8 @@ interface StrategySummary {
   sharpe_ratio: number | null;
   number_of_trades: number;
   max_drawdown: number;
+  stop_loss_count?: number;
+  take_profit_count?: number;
 }
 
 interface SimulationPayload {
@@ -125,6 +127,7 @@ export default function SimulationPage() {
                 <th className="num">Sharpe</th>
                 <th className="num">Trades</th>
                 <th className="num">Max drawdown</th>
+                <th className="num">SL / TP exits</th>
               </tr>
             </thead>
             <tbody>
@@ -140,10 +143,27 @@ export default function SimulationPage() {
                   </td>
                   <td className="num">{s.number_of_trades}</td>
                   <td className="num">{pct(s.max_drawdown)}</td>
+                  <td className="num">
+                    {s.stop_loss_count !== undefined || s.take_profit_count !== undefined
+                      ? `${s.stop_loss_count ?? 0} / ${s.take_profit_count ?? 0}`
+                      : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="divider-top label">
+          <p style={{ marginBottom: 4 }}>
+            <strong>Agent, run 1/2/3:</strong> Same method trained three times with different
+            random starts. <strong>Buy and hold:</strong> Buy on day one and do nothing else.
+          </p>
+          <p style={{ marginBottom: 0 }}>
+            <strong>Sharpe ratio:</strong> Return compared with how bumpy the ride was; higher is
+            better. <strong>Max drawdown:</strong> Biggest fall from a high point.{" "}
+            <strong>Confidence-scaled:</strong> Scales share count with model confidence, with a
+            2% stop loss and 4% take profit.
+          </p>
         </div>
       </section>
 

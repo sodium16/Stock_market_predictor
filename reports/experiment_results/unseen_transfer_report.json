@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T18:20:28Z",
+  "generated_at_utc": "2026-12-27T19:01:42Z",
   "model_type": "ensemble",
   "trained_on": "SPY (2018-03-15..2022-04-11) + HuffPost POLITICS",
   "unseen_news": {
@@ -18,144 +18,36 @@
       "description": "S&P 500 ETF (same index, unseen World News & Business headlines)",
       "market_only": {
         "rows": 182,
-        "accuracy": 0.483516,
-        "balanced_accuracy": 0.519231,
-        "precision_positive": 0.441176,
-        "recall_positive": 0.769231,
-        "f1_positive": 0.560748,
+        "accuracy": 0.521978,
+        "balanced_accuracy": 0.549679,
+        "precision_positive": 0.464,
+        "recall_positive": 0.74359,
+        "f1_positive": 0.571429,
         "confusion_matrix": {
           "labels": [
             0,
             1
           ],
           "rows_true_negative_col_predicted": [
-            28,
-            76
-          ],
-          "rows_true_positive_col_predicted": [
-            18,
-            60
-          ]
-        },
-        "predicted_positive": 136,
-        "actual_positive": 78,
-        "roc_auc": 0.527244
-      },
-      "market_plus_news": {
-        "rows": 182,
-        "accuracy": 0.532967,
-        "balanced_accuracy": 0.544872,
-        "precision_positive": 0.466667,
-        "recall_positive": 0.628205,
-        "f1_positive": 0.535519,
-        "confusion_matrix": {
-          "labels": [
-            0,
-            1
-          ],
-          "rows_true_negative_col_predicted": [
-            48,
-            56
-          ],
-          "rows_true_positive_col_predicted": [
-            29,
-            49
-          ]
-        },
-        "predicted_positive": 105,
-        "actual_positive": 78,
-        "roc_auc": 0.550419
-      }
-    },
-    {
-      "symbol": "QQQ",
-      "description": "Nasdaq-100 ETF (unseen ticker + unseen World News & Business headlines)",
-      "market_only": {
-        "rows": 182,
-        "accuracy": 0.516484,
-        "balanced_accuracy": 0.547244,
-        "precision_positive": 0.475177,
-        "recall_positive": 0.82716,
-        "f1_positive": 0.603604,
-        "confusion_matrix": {
-          "labels": [
-            0,
-            1
-          ],
-          "rows_true_negative_col_predicted": [
-            27,
-            74
-          ],
-          "rows_true_positive_col_predicted": [
-            14,
+            37,
             67
-          ]
-        },
-        "predicted_positive": 141,
-        "actual_positive": 81,
-        "roc_auc": 0.512407
-      },
-      "market_plus_news": {
-        "rows": 182,
-        "accuracy": 0.527473,
-        "balanced_accuracy": 0.540032,
-        "precision_positive": 0.477477,
-        "recall_positive": 0.654321,
-        "f1_positive": 0.552083,
-        "confusion_matrix": {
-          "labels": [
-            0,
-            1
-          ],
-          "rows_true_negative_col_predicted": [
-            43,
-            58
           ],
           "rows_true_positive_col_predicted": [
-            28,
-            53
-          ]
-        },
-        "predicted_positive": 111,
-        "actual_positive": 81,
-        "roc_auc": 0.547121
-      }
-    },
-    {
-      "symbol": "XLE",
-      "description": "Energy Select Sector ETF (unseen sector ticker + unseen World News & Business headlines)",
-      "market_only": {
-        "rows": 182,
-        "accuracy": 0.505495,
-        "balanced_accuracy": 0.497317,
-        "precision_positive": 0.54717,
-        "recall_positive": 0.58,
-        "f1_positive": 0.563107,
-        "confusion_matrix": {
-          "labels": [
-            0,
-            1
-          ],
-          "rows_true_negative_col_predicted": [
-            34,
-            48
-          ],
-          "rows_true_positive_col_predicted": [
-            42,
+            20,
             58
           ]
         },
-        "predicted_positive": 106,
-        "actual_positive": 100,
-        "roc_auc": 0.479512
+        "predicted_positive": 125,
+        "actual_positive": 78,
+        "roc_auc": 0.525518
       },
       "market_plus_news": {
         "rows": 182,
-        "accuracy": 0.478022,
-        "balanced_accuracy": 0.486585,
-        "precision_positive": 0.533333,
-        "recall_positive": 0.4,
-        "f1_positive": 0.457143,
+        "accuracy": 0.549451,
+        "balanced_accuracy": 0.565705,
+        "precision_positive": 0.481818,
+        "recall_positive": 0.679487,
+        "f1_positive": 0.56383,
         "confusion_matrix": {
           "labels": [
             0,
@@ -163,16 +55,124 @@
           ],
           "rows_true_negative_col_predicted": [
             47,
-            35
+            57
           ],
           "rows_true_positive_col_predicted": [
-            60,
-            40
+            25,
+            53
           ]
         },
-        "predicted_positive": 75,
+        "predicted_positive": 110,
+        "actual_positive": 78,
+        "roc_auc": 0.537352
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "description": "Nasdaq-100 ETF (unseen ticker + unseen World News & Business headlines)",
+      "market_only": {
+        "rows": 182,
+        "accuracy": 0.549451,
+        "balanced_accuracy": 0.575724,
+        "precision_positive": 0.496241,
+        "recall_positive": 0.814815,
+        "f1_positive": 0.616822,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            34,
+            67
+          ],
+          "rows_true_positive_col_predicted": [
+            15,
+            66
+          ]
+        },
+        "predicted_positive": 133,
+        "actual_positive": 81,
+        "roc_auc": 0.520841
+      },
+      "market_plus_news": {
+        "rows": 182,
+        "accuracy": 0.532967,
+        "balanced_accuracy": 0.549872,
+        "precision_positive": 0.483051,
+        "recall_positive": 0.703704,
+        "f1_positive": 0.572864,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            40,
+            61
+          ],
+          "rows_true_positive_col_predicted": [
+            24,
+            57
+          ]
+        },
+        "predicted_positive": 118,
+        "actual_positive": 81,
+        "roc_auc": 0.538076
+      }
+    },
+    {
+      "symbol": "XLE",
+      "description": "Energy Select Sector ETF (unseen sector ticker + unseen World News & Business headlines)",
+      "market_only": {
+        "rows": 182,
+        "accuracy": 0.494505,
+        "balanced_accuracy": 0.489512,
+        "precision_positive": 0.54,
+        "recall_positive": 0.54,
+        "f1_positive": 0.54,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            36,
+            46
+          ],
+          "rows_true_positive_col_predicted": [
+            46,
+            54
+          ]
+        },
+        "predicted_positive": 100,
         "actual_positive": 100,
-        "roc_auc": 0.486463
+        "roc_auc": 0.479146
+      },
+      "market_plus_news": {
+        "rows": 182,
+        "accuracy": 0.472527,
+        "balanced_accuracy": 0.477195,
+        "precision_positive": 0.52439,
+        "recall_positive": 0.43,
+        "f1_positive": 0.472527,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            43,
+            39
+          ],
+          "rows_true_positive_col_predicted": [
+            57,
+            43
+          ]
+        },
+        "predicted_positive": 82,
+        "actual_positive": 100,
+        "roc_auc": 0.491951
       }
     }
   ]

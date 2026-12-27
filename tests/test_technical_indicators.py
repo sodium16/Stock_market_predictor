@@ -195,3 +195,17 @@ def test_features_do_depend_on_earlier_prices(synthetic_market):
 def test_series_shorter_than_the_warmup_is_refused():
     with pytest.raises(DataSourceError, match="warm-up"):
         build_market_features(_market([100.0] * 5), moving_average_windows=(10,))
+
+
+def test_classic_pattern_features_are_present_and_lagged():
+    frame = _market([100.0 + i * 0.5 for i in range(60)])
+    # Row 58 (t-1 for row 59): bearish bar 57 followed by bullish engulfing bar 58
+    frame.loc[57, ["open", "high", "low", "close"]] = [130.0, 131.0, 127.0, 128.0]
+    frame.loc[58, ["open", "high", "low", "close"]] = [127.5, 132.0, 127.0, 131.5]
+    features, _ = build_market_features(frame, moving_average_windows=(10, 50))
+    last = features.iloc[-1]
+    assert last["pattern_bull_engulf"] == 1.0
+    assert last["pattern_bear_engulf"] == 0.0
+    assert 0.0 <= last["bb_pct_b"] <= 2.0
+    assert last["bb_bandwidth"] > 0.0
+    assert np.isfinite(last["macd_hist"])
