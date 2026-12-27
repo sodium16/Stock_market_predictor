@@ -6,6 +6,18 @@ import { ErrorPanel, PageSkeleton } from "@/components/PageState";
 import { Plot, buildLayout, useThemeColors } from "@/components/Plot";
 import { fetchApi, pct } from "@/lib/api";
 
+interface MovementMetrics {
+  rows?: number;
+  accuracy?: number;
+  balanced_accuracy: number;
+  predicted_positive?: number;
+  actual_positive?: number;
+  confusion_matrix?: {
+    rows_true_negative_col_predicted: [number, number];
+    rows_true_positive_col_predicted: [number, number];
+  };
+}
+
 interface ModelsPayload {
   news_classifier: {
     naive_accuracy: number;
@@ -17,9 +29,9 @@ interface ModelsPayload {
     };
   };
   movement_models: {
-    naive_majority: { balanced_accuracy: number };
-    market_only: { balanced_accuracy: number };
-    market_plus_news: { balanced_accuracy: number };
+    naive_majority: MovementMetrics;
+    market_only: MovementMetrics;
+    market_plus_news: MovementMetrics;
   };
 }
 
@@ -44,10 +56,26 @@ export default function ModelsPage() {
   if (!data) return <PageSkeleton blocks={2} />;
 
   const m = data.movement_models;
+  const newsModel = m.market_plus_news;
+  const cm = newsModel.confusion_matrix;
+  const tn = cm ? cm.rows_true_negative_col_predicted[0] : 0;
+  const fp = cm ? cm.rows_true_negative_col_predicted[1] : 0;
+  const fn = cm ? cm.rows_true_positive_col_predicted[0] : 0;
+  const tp = cm ? cm.rows_true_positive_col_predicted[1] : 0;
+  const totalDays = newsModel.rows ?? tn + fp + fn + tp;
+  const actualUp = tp + fn;
+  const actualDown = tn + fp;
+  const predUp = tp + fp;
+  const predDown = tn + fn;
+  const upRecall = actualUp ? Math.round((tp / actualUp) * 100) : 0;
+  const downRecall = actualDown ? Math.round((tn / actualDown) * 100) : 0;
+  const rawAccPct = totalDays ? Math.round(((tp + tn) / totalDays) * 100) : 0;
+  const alwaysDownPct = totalDays ? Math.round((actualDown / totalDays) * 100) : 0;
+
   const rows = [
-    { name: "Naive baseline", val: m.naive_majority.balanced_accuracy },
+    { name: "Naive baseline (always Up)", val: m.naive_majority.balanced_accuracy },
     { name: "Market only", val: m.market_only.balanced_accuracy },
-    { name: "Market + news", val: m.market_plus_news.balanced_accuracy },
+    { name: "Market + news", val: newsModel.balanced_accuracy },
   ];
 
   return (
@@ -58,9 +86,10 @@ export default function ModelsPage() {
           Model comparison
         </h2>
         <p>
-          <strong>Adding news made no distinguishable difference</strong> — balanced accuracy
+          <strong>Adding news gave a modest lift with the ensemble</strong> — balanced accuracy
           moved from {m.market_only.balanced_accuracy.toFixed(3)} to{" "}
-          {m.market_plus_news.balanced_accuracy.toFixed(3)} on 182 unseen sessions.
+          {newsModel.balanced_accuracy.toFixed(3)} on {totalDays} unseen sessions (66 of which,
+          after 27 Sep 2022, had no news data).
         </p>
       </header>
 
@@ -86,8 +115,8 @@ export default function ModelsPage() {
           ]}
           layout={buildLayout("", {
             height: 240,
-            margin: { l: 120, r: 24, t: 16, b: 44 },
-            xaxis: { title: "Balanced accuracy", range: [0.45, 0.56] },
+            margin: { l: 190, r: 24, t: 16, b: 44 },
+            xaxis: { title: "Balanced accuracy (0.50 = random chance)", range: [0.4, 0.62] },
             yaxis: { title: "" },
             shapes: [
               {
@@ -102,6 +131,62 @@ export default function ModelsPage() {
             ],
           })}
         />
+        <p className="label" style={{ marginTop: 8, marginBottom: 4 }}>
+          What to notice: the Market + news ensemble reaches{" "}
+          {newsModel.balanced_accuracy.toFixed(3)} balanced accuracy vs.{" "}
+          {m.market_only.balanced_accuracy.toFixed(3)} market-only, though both remain modest
+          over 182 days.
+        </p>
+        <p className="label" style={{ marginBottom: 0 }}>
+          <strong>Balanced accuracy:</strong> Score that treats up days and down days equally;
+          50% is no better than guessing.
+        </p>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Predicted vs. actual (Market + news on {totalDays} unseen days)</h2>
+          <span className="label">
+            Why {newsModel.balanced_accuracy.toFixed(3)} balanced accuracy happens
+          </span>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th className="num">Actual Up ({actualUp} days)</th>
+                <th className="num">Actual Down ({actualDown} days)</th>
+                <th className="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Predicted Up</td>
+                <td className="num">
+                  {tp} ({upRecall}% of up days)
+                </td>
+                <td className="num">{fp}</td>
+                <td className="num">{predUp}</td>
+              </tr>
+              <tr>
+                <td>Predicted Down</td>
+                <td className="num">{fn}</td>
+                <td className="num">
+                  {tn} ({downRecall}% of down days)
+                </td>
+                <td className="num">{predDown}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="label" style={{ marginTop: 12, marginBottom: 0 }}>
+          The model predicted <strong>Up on {predUp} of {totalDays} days</strong> while the
+          market actually rose on <strong>{actualUp}</strong>. It was right on {tp + tn} days (
+          {rawAccPct}%); always saying &quot;Down&quot; would have been right on {actualDown} (
+          {alwaysDownPct}%). Averaging {upRecall}% recall on up days and {downRecall}% on down
+          days gives {(newsModel.balanced_accuracy * 100).toFixed(1)}% balanced accuracy.
+        </p>
       </section>
 
       <section className="panel">
@@ -119,28 +204,33 @@ export default function ModelsPage() {
                 <th>Model</th>
                 <th className="num">Accuracy</th>
                 <th className="num">Balanced accuracy</th>
-                <th className="num">Macro F1</th>
-                <th className="num">Cohen’s κ</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Naive majority</td>
+                <td>Naive baseline (always General or unclear)</td>
                 <td className="num">{pct(data.news_classifier.naive_accuracy)}</td>
                 <td className="num">50.00%</td>
-                <td className="num">—</td>
-                <td className="num">0.000</td>
               </tr>
               <tr>
                 <td>Rule classifier</td>
                 <td className="num">{pct(data.news_classifier.test.accuracy)}</td>
                 <td className="num">{pct(data.news_classifier.test.balanced_accuracy)}</td>
-                <td className="num">{data.news_classifier.test.macro_average.f1.toFixed(3)}</td>
-                <td className="num">{data.news_classifier.test.cohen_kappa.toFixed(3)}</td>
               </tr>
             </tbody>
           </table>
         </div>
+
+        <details style={{ marginTop: 12 }}>
+          <summary className="label" style={{ cursor: "pointer" }}>
+            Technical details
+          </summary>
+          <p className="label" style={{ marginTop: 8, marginBottom: 0 }}>
+            Rule classifier macro F1: {data.news_classifier.test.macro_average.f1.toFixed(3)} ·
+            Cohen&apos;s κ: {data.news_classifier.test.cohen_kappa.toFixed(3)} (naive κ = 0.000).
+            High raw accuracy reflects the 90% majority class rather than rare-event recall.
+          </p>
+        </details>
       </section>
     </div>
   );

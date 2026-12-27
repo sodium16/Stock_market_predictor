@@ -152,6 +152,24 @@ Mirrors §19 of the specification — the project is complete when:
 
 Newest first. Every substantive action gets an entry: date, what changed, files touched, and verification.
 
+### 2026-12-27
+
+- **Added the "Test for another dataset (unseen)" page (`/unseen-test`) and `/unseen-transfer` API endpoint.**
+  - **What changed:** Saved `reports/experiment_results/unseen_transfer_report.json` evaluating the trained `SPY`+`POLITICS` ensemble zero-shot on 1,825 unseen HuffPost `WORLD NEWS` & `BUSINESS` articles and unseen `yfinance` ETFs (`QQQ`, `XLE`) over the 182 held-out days; added `GET /unseen-transfer` in `app.py`, `/unseen-test` (`frontend/src/app/unseen-test/page.tsx`) + `Navbar.tsx` link, and backend tests in `tests/test_backend.py`.
+  - **Real run:** `SPY` Mkt `0.484/0.519/0.527` → `+News` `0.533/0.545/0.550`; `QQQ` Mkt `0.516/0.547/0.512` → `+News` `0.527/0.540/0.547`; `XLE` Mkt `0.505/0.497/0.480` → `+News` `0.478/0.487/0.486`.
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` passed with 0 errors; `.venv\Scripts\python.exe -m pytest -o addopts="" -rfs --tb=short` → **257 passed, 0 skipped, 0 failed**.
+- **Switched the supervised movement model to `"ensemble"` (soft-voting `GradientBoosting` + `RandomForest(balanced)` + `LogisticRegression(balanced)`) and regenerated Phase 3 & Phase 4 artifacts.**
+  - **What changed:** Added `"ensemble"` to `MODEL_TYPES` in `src/stock_project/common/config.py`, implemented `VotingClassifier` + averaged tree importances in `train_baseline.py`, set `type: "ensemble"` in `configs/config.example.yaml`, and updated `Overview` and `Models` page copy.
+  - **Real run:** `train_baseline` + `train_news_aware` (all 8 Phase 3 checks and 10 Phase 4 checks PASS): `Market-Only` `acc 0.484 / bal-acc 0.519 / roc-auc 0.527`; `Market+News` **`acc 0.522 / bal-acc 0.548 / roc-auc 0.553`** (`delta +0.029`).
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` passed with 0 errors; `.venv\Scripts\python.exe -m pytest -o addopts="" -rfs --tb=short` → **256 passed, 0 skipped, 0 failed**.
+- **Switched `nlp.text_scope` to `"headline+description"` in `configs/config.example.yaml` and regenerated Phase 2 & Phase 4 artifacts.**
+  - **Real run:** `classify_news` (`5,930` articles, `other_or_uncertain` `92.7%`, `436` positive / `716` negative), `evaluate_classifier` (`bal-acc 0.419` on 200 headline-only labels), and `train_news_aware` (all 10 Phase 4 checks PASS): `Market+News` improved to `acc 0.511 / bal-acc 0.551 / roc-auc 0.549` vs. `Market-Only` `acc 0.511 / bal-acc 0.558 / roc-auc 0.532`.
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` passed with 0 errors; `.venv\Scripts\python.exe -m pytest -o addopts="" -rfs --tb=short` → **256 passed, 0 skipped, 0 failed**.
+- **Switched the supervised movement model from `logistic_regression` to `gradient_boosting` (`GradientBoostingClassifier`, `max_depth=3`, `n_estimators=100`) and regenerated Phase 3 & Phase 4 artifacts.**
+  - **What changed:** Added `"gradient_boosting"` to `MODEL_TYPES` in `src/stock_project/common/config.py`, added `fit_model` / `feature_weights` in `train_baseline.py` and `train_news_aware.py`, updated `configs/config.example.yaml` (`type: "gradient_boosting"`, `c_values: [0.01, 0.03, 0.1]`), and made `frontend/src/app/models/page.tsx` compute the Predicted vs. Actual matrix dynamically from `/models`.
+  - **Real run:** `train_baseline` + `train_news_aware` (all 8 Phase 3 checks and 10 Phase 4 checks PASS): Market-only `acc 0.511 / bal-acc 0.558`; Market+News `acc 0.500 / bal-acc 0.546` (`delta -0.011`). News still does not beat market-only.
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` passed with 0 errors; `.venv\Scripts\python.exe -m pytest -o addopts="" -rfs --tb=short` → **256 passed, 0 skipped, 0 failed**.
+
 ### 2026-12-24
 
 - **Extended `lucide-react` icons across the navbar, Replay panels, and all sub-pages.**

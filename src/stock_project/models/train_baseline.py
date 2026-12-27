@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier, VotingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -136,7 +137,78 @@ def fit_logistic(
     return pipeline
 
 
-def probabilities(pipeline: Pipeline, features: pd.DataFrame) -> pd.Series:
+def fit_model(
+    train_features: pd.DataFrame,
+    train_target: pd.Series,
+    *,
+    model_type: str,
+    c: float,
+    max_iter: int,
+    seed: int,
+):
+    """Fit the configured model family on the supplied rows only."""
+    if model_type == "logistic_regression":
+        return fit_logistic(train_features, train_target, c=c, max_iter=max_iter, seed=seed)
+    if model_type == "gradient_boosting":
+        model = GradientBoostingClassifier(
+            n_estimators=100,
+            max_depth=3,
+            learning_rate=c,
+            random_state=seed,
+        )
+        model.fit(train_features, train_target)
+        return model
+    if model_type == "ensemble":
+        gb = GradientBoostingClassifier(
+            n_estimators=100,
+            max_depth=3,
+            learning_rate=c,
+            random_state=seed,
+        )
+        rf = RandomForestClassifier(
+            n_estimators=200,
+            max_depth=5,
+            class_weight="balanced",
+            random_state=seed,
+        )
+        lr = Pipeline(
+            [
+                ("scaler", StandardScaler()),
+                (
+                    "model",
+                    LogisticRegression(
+                        C=0.01,
+                        class_weight="balanced",
+                        max_iter=max_iter,
+                        solver="lbfgs",
+                        random_state=seed,
+                    ),
+                ),
+            ]
+        )
+        model = VotingClassifier(
+            estimators=[("gb", gb), ("rf", rf), ("lr", lr)],
+            voting="soft",
+        )
+        model.fit(train_features, train_target)
+        return model
+    raise ValueError(f"unsupported model.type: {model_type!r}")
+
+
+def feature_weights(model, feature_columns: list[str]) -> dict[str, float]:
+    """Extract per-feature coefficients or importances as a plain dict."""
+    if hasattr(model, "named_estimators_"):
+        gb_imp = model.named_estimators_["gb"].feature_importances_
+        rf_imp = model.named_estimators_["rf"].feature_importances_
+        values = (gb_imp + rf_imp) / 2.0
+    elif hasattr(model, "named_steps"):
+        values = model.named_steps["model"].coef_[0]
+    else:
+        values = model.feature_importances_
+    return {column: round(float(value), 6) for column, value in zip(feature_columns, values)}
+
+
+def probabilities(pipeline: Any, features: pd.DataFrame) -> pd.Series:
     return pd.Series(pipeline.predict_proba(features)[:, 1], index=features.index)
 
 
@@ -192,7 +264,14 @@ def run_baseline(config: Config, *, root: Path | None = None, write: bool = True
     best_c = None
     best_score = None
     for c in config.model.c_values:
-        candidate = fit_logistic(train_features, train_target, c=c, max_iter=config.model.max_iter, seed=config.project.random_seed)
+        candidate = fit_model(
+            train_features,
+            train_target,
+            model_type=config.model.type,
+            c=c,
+            max_iter=config.model.max_iter,
+            seed=config.project.random_seed,
+        )
         candidate_metrics = classification_metrics(
             validation_target, candidate.predict(validation_features), probabilities(candidate, validation_features)
         )
@@ -208,17 +287,21 @@ def run_baseline(config: Config, *, root: Path | None = None, write: bool = True
     # held-out period exactly once.
     fit_features = pd.concat([train_features, validation_features])
     fit_target = pd.concat([train_target, validation_target])
-    final_model = fit_logistic(fit_features, fit_target, c=best_c, max_iter=config.model.max_iter, seed=config.project.random_seed)
+    final_model = fit_model(
+        fit_features,
+        fit_target,
+        model_type=config.model.type,
+        c=best_c,
+        max_iter=config.model.max_iter,
+        seed=config.project.random_seed,
+    )
 
     test_probability = probabilities(final_model, test_features)
     test_prediction = pd.Series(final_model.predict(test_features), index=test_features.index)
     model_test = classification_metrics(test_target, test_prediction, test_probability)
     chosen_validation = next(entry["validation"] for entry in selection if entry["c"] == best_c)
 
-    coefficients = {
-        column: round(float(value), 6)
-        for column, value in zip(feature_columns, final_model.named_steps["model"].coef_[0])
-    }
+    coefficients = feature_weights(final_model, feature_columns)
     coefficients_sorted = dict(sorted(coefficients.items(), key=lambda item: abs(item[1]), reverse=True))
 
     checks = [

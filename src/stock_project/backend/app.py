@@ -88,7 +88,7 @@ def create_app(config: Config | None = None, *, root: Path | str | None = None) 
             {
                 "service": "stock-predictor-api",
                 "read_only": True,
-                "endpoints": ["/live-replay", "/market", "/news", "/predictions", "/models", "/simulation", "/methodology"],
+                "endpoints": ["/live-replay", "/market", "/news", "/predictions", "/models", "/simulation", "/unseen-transfer", "/methodology"],
             }
         )
 
@@ -244,6 +244,10 @@ def create_app(config: Config | None = None, *, root: Path | str | None = None) 
                 "rows": _records(page),
             }
         )
+
+    @app.get("/unseen-transfer")
+    def unseen_transfer():
+        return jsonify(_report(base, "unseen_transfer_report.json"))
 
     @app.get("/methodology")
     def methodology():

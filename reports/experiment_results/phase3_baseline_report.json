@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-21T08:16:13Z",
+  "generated_at_utc": "2026-12-27T18:11:34Z",
   "phase": 3,
   "phase_name": "Market features and baseline prediction",
   "config": {
@@ -32,7 +32,7 @@
       }
     },
     "nlp": {
-      "text_scope": "headline",
+      "text_scope": "headline+description",
       "taxonomy_version": "1.1",
       "sentiment_mode": "lexicon",
       "review_sample_size": 200,
@@ -50,19 +50,19 @@
       ],
       "rsi_window": 14,
       "volatility_window": 20,
-      "volume_window": 20
+      "volume_window": 20,
+      "news_lookback_days": 7
     },
     "splits": {
       "train_fraction": 0.7,
       "validation_fraction": 0.15
     },
     "model": {
-      "type": "logistic_regression",
+      "type": "ensemble",
       "c_values": [
         0.01,
-        0.1,
-        1.0,
-        10.0
+        0.03,
+        0.1
       ],
       "max_iter": 2000,
       "selection_metric": "balanced_accuracy"
@@ -75,6 +75,14 @@
       "initial_capital": 100000.0,
       "transaction_cost_bps": 10.0,
       "position_fraction": 1.0
+    },
+    "rl": {
+      "total_timesteps": 50000,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     }
   },
   "inputs": {
@@ -212,7 +220,7 @@
       }
     },
     "market_only": {
-      "type": "logistic_regression",
+      "type": "ensemble",
       "inputs": "market features only (no news)",
       "selection_metric": "balanced_accuracy",
       "selection_on_validation": [
@@ -220,185 +228,157 @@
           "c": 0.01,
           "validation": {
             "rows": 181,
-            "accuracy": 0.519337,
-            "balanced_accuracy": 0.495288,
-            "precision_positive": 0.522472,
-            "recall_positive": 0.978947,
-            "f1_positive": 0.681319,
+            "accuracy": 0.541436,
+            "balanced_accuracy": 0.526805,
+            "precision_positive": 0.541667,
+            "recall_positive": 0.821053,
+            "f1_positive": 0.65272,
             "confusion_matrix": {
               "labels": [
                 0,
                 1
               ],
               "rows_true_negative_col_predicted": [
-                1,
-                85
+                20,
+                66
               ],
               "rows_true_positive_col_predicted": [
-                2,
-                93
+                17,
+                78
               ]
             },
-            "predicted_positive": 178,
+            "predicted_positive": 144,
             "actual_positive": 95,
-            "roc_auc": 0.473317
+            "roc_auc": 0.492778
+          }
+        },
+        {
+          "c": 0.03,
+          "validation": {
+            "rows": 181,
+            "accuracy": 0.546961,
+            "balanced_accuracy": 0.535924,
+            "precision_positive": 0.549618,
+            "recall_positive": 0.757895,
+            "f1_positive": 0.637168,
+            "confusion_matrix": {
+              "labels": [
+                0,
+                1
+              ],
+              "rows_true_negative_col_predicted": [
+                27,
+                59
+              ],
+              "rows_true_positive_col_predicted": [
+                23,
+                72
+              ]
+            },
+            "predicted_positive": 131,
+            "actual_positive": 95,
+            "roc_auc": 0.501714
           }
         },
         {
           "c": 0.1,
           "validation": {
             "rows": 181,
-            "accuracy": 0.502762,
-            "balanced_accuracy": 0.481151,
-            "precision_positive": 0.514793,
-            "recall_positive": 0.915789,
-            "f1_positive": 0.659091,
+            "accuracy": 0.519337,
+            "balanced_accuracy": 0.511812,
+            "precision_positive": 0.533898,
+            "recall_positive": 0.663158,
+            "f1_positive": 0.591549,
             "confusion_matrix": {
               "labels": [
                 0,
                 1
               ],
               "rows_true_negative_col_predicted": [
-                4,
-                82
+                31,
+                55
               ],
               "rows_true_positive_col_predicted": [
-                8,
-                87
+                32,
+                63
               ]
             },
-            "predicted_positive": 169,
+            "predicted_positive": 118,
             "actual_positive": 95,
-            "roc_auc": 0.487026
-          }
-        },
-        {
-          "c": 1.0,
-          "validation": {
-            "rows": 181,
-            "accuracy": 0.497238,
-            "balanced_accuracy": 0.475887,
-            "precision_positive": 0.511905,
-            "recall_positive": 0.905263,
-            "f1_positive": 0.653992,
-            "confusion_matrix": {
-              "labels": [
-                0,
-                1
-              ],
-              "rows_true_negative_col_predicted": [
-                4,
-                82
-              ],
-              "rows_true_positive_col_predicted": [
-                9,
-                86
-              ]
-            },
-            "predicted_positive": 168,
-            "actual_positive": 95,
-            "roc_auc": 0.494614
-          }
-        },
-        {
-          "c": 10.0,
-          "validation": {
-            "rows": 181,
-            "accuracy": 0.502762,
-            "balanced_accuracy": 0.481151,
-            "precision_positive": 0.514793,
-            "recall_positive": 0.915789,
-            "f1_positive": 0.659091,
-            "confusion_matrix": {
-              "labels": [
-                0,
-                1
-              ],
-              "rows_true_negative_col_predicted": [
-                4,
-                82
-              ],
-              "rows_true_positive_col_predicted": [
-                8,
-                87
-              ]
-            },
-            "predicted_positive": 169,
-            "actual_positive": 95,
-            "roc_auc": 0.495961
+            "roc_auc": 0.5
           }
         }
       ],
-      "selected_c": 0.01,
+      "selected_c": 0.03,
       "fit_rows": 1027,
       "validation_of_selected_c": {
         "rows": 181,
-        "accuracy": 0.519337,
-        "balanced_accuracy": 0.495288,
-        "precision_positive": 0.522472,
-        "recall_positive": 0.978947,
-        "f1_positive": 0.681319,
+        "accuracy": 0.546961,
+        "balanced_accuracy": 0.535924,
+        "precision_positive": 0.549618,
+        "recall_positive": 0.757895,
+        "f1_positive": 0.637168,
         "confusion_matrix": {
           "labels": [
             0,
             1
           ],
           "rows_true_negative_col_predicted": [
-            1,
-            85
+            27,
+            59
           ],
           "rows_true_positive_col_predicted": [
-            2,
-            93
+            23,
+            72
           ]
         },
-        "predicted_positive": 178,
+        "predicted_positive": 131,
         "actual_positive": 95,
-        "roc_auc": 0.473317
+        "roc_auc": 0.501714
       },
       "test": {
         "rows": 182,
-        "accuracy": 0.445055,
-        "balanced_accuracy": 0.50641,
-        "precision_positive": 0.431953,
-        "recall_positive": 0.935897,
-        "f1_positive": 0.591093,
+        "accuracy": 0.483516,
+        "balanced_accuracy": 0.519231,
+        "precision_positive": 0.441176,
+        "recall_positive": 0.769231,
+        "f1_positive": 0.560748,
         "confusion_matrix": {
           "labels": [
             0,
             1
           ],
           "rows_true_negative_col_predicted": [
-            8,
-            96
+            28,
+            76
           ],
           "rows_true_positive_col_predicted": [
-            5,
-            73
+            18,
+            60
           ]
         },
-        "predicted_positive": 169,
+        "predicted_positive": 136,
         "actual_positive": 78,
-        "roc_auc": 0.531558
+        "roc_auc": 0.527244
       },
       "standardised_coefficients": {
-        "volume_ratio_20": -0.094307,
-        "overnight_gap": -0.093083,
-        "return_5d": -0.050633,
-        "return_1d": -0.046231,
-        "sma_ratio_50": 0.036846,
-        "return_20d": -0.020487,
-        "sma_ratio_10": 0.010728,
-        "volatility_20": 0.009987,
-        "intraday_range": -0.003735,
-        "rsi_14": 0.00223
+        "return_5d": 0.182552,
+        "volatility_20": 0.140292,
+        "return_1d": 0.119953,
+        "sma_ratio_10": 0.100607,
+        "rsi_14": 0.091102,
+        "volume_ratio_20": 0.085477,
+        "sma_ratio_50": 0.083441,
+        "overnight_gap": 0.077538,
+        "intraday_range": 0.064686,
+        "return_20d": 0.054352
       }
     }
   },
   "comparison": {
     "metric": "balanced_accuracy",
     "naive_majority": 0.5,
-    "market_only": 0.50641,
+    "market_only": 0.519231,
     "beats_naive_on_test": true,
     "note": "A single held-out period of a few hundred sessions is a small sample: a difference of a few points is indistinguishable from noise. This result is a baseline measurement, not evidence of predictive skill or profitability."
   },

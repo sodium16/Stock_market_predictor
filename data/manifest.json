@@ -1,14 +1,14 @@
 {
   "manifest_version": 1,
-  "updated_at_utc": "2026-11-21T12:15:16Z",
+  "updated_at_utc": "2026-12-27T18:11:43Z",
   "datasets": {
     "classified:news:heegyu/news-category-dataset": {
       "key": "classified:news:heegyu/news-category-dataset",
       "name": "classified + scored news (POLITICS)",
       "file": "data/processed/news_classified_news-category-dataset_politics.csv",
-      "sha256": "da4fbd221c35343374a0cbafbea5bec6cc4fd3d86ca01627f51bbd9b63daa702",
-      "size_bytes": 2615093,
-      "retrieved_at_utc": "2026-11-02T13:42:58Z",
+      "sha256": "75598b40913fa3a294d29af20697e22c6bcecaf88bbf5348ab8837799e160ae5",
+      "size_bytes": 2696170,
+      "retrieved_at_utc": "2026-12-27T15:11:52Z",
       "source": "https://huggingface.co/datasets/heegyu/news-category-dataset",
       "url": null,
       "dataset_id": "heegyu/news-category-dataset",
@@ -45,7 +45,7 @@
       ],
       "notes": [
         "Derived by nlp.classify_news from the Phase 1 cleaned table.",
-        "taxonomy_version=1.1; text_scope=headline; sentiment_mode=lexicon.",
+        "taxonomy_version=1.1; text_scope=headline+description; sentiment_mode=lexicon.",
         "Labels are machine-generated baseline outputs, not human judgements."
       ]
     },
@@ -111,7 +111,7 @@
       "file": "data/processed/features_SPY_1d.csv",
       "sha256": "98172ef800e81eeb2276f457cfde3cbbcba811add7c745abcfdef0eb6f3b02b9",
       "size_bytes": 346932,
-      "retrieved_at_utc": "2026-11-21T08:16:13Z",
+      "retrieved_at_utc": "2026-12-27T18:11:35Z",
       "source": "data/processed/market_SPY_1d_clean.csv",
       "url": null,
       "dataset_id": null,
@@ -151,9 +151,9 @@
       "key": "processed:features_news:SPY:1d",
       "name": "market + news features and next-session target (SPY 1d)",
       "file": "data/processed/features_SPY_1d_news.csv",
-      "sha256": "e818c75007e7f2fa7ac1aac099c62c6493df49f8f309f5f7dd0352612564bc98",
-      "size_bytes": 386421,
-      "retrieved_at_utc": "2026-11-21T12:15:16Z",
+      "sha256": "c55c491a8131bff2420dbfb1bb034b3d893ccf460d6e300bcfd6f674017332fc",
+      "size_bytes": 386662,
+      "retrieved_at_utc": "2026-12-27T18:11:43Z",
       "source": "data/processed/market_SPY_1d_clean.csv + data/processed/news_classified_news-category-dataset_politics.csv",
       "url": null,
       "dataset_id": null,

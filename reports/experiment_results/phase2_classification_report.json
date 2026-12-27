@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-02T13:42:58Z",
+  "generated_at_utc": "2026-12-27T15:11:52Z",
   "phase": 2,
   "phase_name": "News classification and sentiment",
   "config": {
@@ -32,11 +32,40 @@
       }
     },
     "nlp": {
-      "text_scope": "headline",
+      "text_scope": "headline+description",
       "taxonomy_version": "1.1",
       "sentiment_mode": "lexicon",
       "review_sample_size": 200,
       "review_sample_seed": 42
+    },
+    "features": {
+      "return_windows": [
+        1,
+        5,
+        20
+      ],
+      "moving_average_windows": [
+        10,
+        50
+      ],
+      "rsi_window": 14,
+      "volatility_window": 20,
+      "volume_window": 20,
+      "news_lookback_days": 7
+    },
+    "splits": {
+      "train_fraction": 0.7,
+      "validation_fraction": 0.15
+    },
+    "model": {
+      "type": "gradient_boosting",
+      "c_values": [
+        0.01,
+        0.03,
+        0.1
+      ],
+      "max_iter": 2000,
+      "selection_metric": "balanced_accuracy"
     },
     "prediction": {
       "cutoff_time": "00:00",
@@ -46,6 +75,14 @@
       "initial_capital": 100000.0,
       "transaction_cost_bps": 10.0,
       "position_fraction": 1.0
+    },
+    "rl": {
+      "total_timesteps": 50000,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     }
   },
   "inputs": {
@@ -58,10 +95,10 @@
     "configured_taxonomy_version": "1.1",
     "event_classifier": "transparent keyword/rule baseline; priority order decides ties",
     "exclusion_phrases_applied": true,
-    "text_scope": "headline",
+    "text_scope": "headline+description",
     "sentiment_mode": "lexicon",
     "sentiment_scorer": "lexicon with negation handling, score in [-1, 1]",
-    "sentiment_input": "same text as classification (headline)",
+    "sentiment_input": "same text as classification (headline+description)",
     "event_categories": [
       "armed_conflict",
       "sanctions",
@@ -76,60 +113,60 @@
     "articles_in_scope": 5930,
     "category_distribution": {
       "armed_conflict": {
-        "count": 96,
-        "share": 0.016189
+        "count": 204,
+        "share": 0.034401
       },
       "sanctions": {
-        "count": 17,
-        "share": 0.002867
+        "count": 23,
+        "share": 0.003879
       },
       "trade_restriction": {
-        "count": 24,
-        "share": 0.004047
+        "count": 29,
+        "share": 0.00489
       },
       "energy_or_supply_disruption": {
-        "count": 6,
-        "share": 0.001012
+        "count": 13,
+        "share": 0.002192
       },
       "diplomatic_development": {
-        "count": 78,
-        "share": 0.013153
+        "count": 161,
+        "share": 0.02715
       },
       "other_or_uncertain": {
-        "count": 5709,
-        "share": 0.962732
+        "count": 5500,
+        "share": 0.927487
       }
     },
-    "unmatched_share": 0.962732,
-    "articles_with_competing_categories": 2,
-    "articles_with_excluded_evidence": 15,
-    "articles_with_negated_evidence": 7,
-    "articles_with_conditional_evidence": 18,
+    "unmatched_share": 0.927487,
+    "articles_with_competing_categories": 16,
+    "articles_with_excluded_evidence": 17,
+    "articles_with_negated_evidence": 12,
+    "articles_with_conditional_evidence": 42,
     "class_imbalance": {
       "classes_present": 6,
       "largest_class": "other_or_uncertain",
       "smallest_class": "energy_or_supply_disruption",
-      "largest_to_smallest_ratio": 951.5,
+      "largest_to_smallest_ratio": 423.0769,
       "note": "Accuracy alone is misleading under this imbalance; per-class precision/recall and balanced accuracy are reported alongside it, and rare classes may have too few examples to evaluate."
     }
   },
   "sentiment": {
     "label_distribution": {
       "positive": {
-        "count": 266,
-        "share": 0.044857
+        "count": 436,
+        "share": 0.073524
       },
       "neutral": {
-        "count": 5213,
-        "share": 0.879089
+        "count": 4778,
+        "share": 0.805734
       },
       "negative": {
-        "count": 451,
-        "share": 0.076054
+        "count": 716,
+        "share": 0.120742
       }
     },
-    "mean_score": -0.030972,
-    "articles_with_no_term": 5195,
+    "mean_score": -0.046824,
+    "articles_with_no_term": 4725,
     "note": "Score is text tone, not severity or expected market impact."
   },
   "traceability": {
@@ -148,44 +185,44 @@
     "per_category": {
       "armed_conflict": [
         {
-          "article_id": "4fd295cd288859ab",
-          "published_at": "2018-01-17 00:00:00+00:00",
+          "article_id": "12c81f0a92b91600",
+          "published_at": "2018-01-04 00:00:00+00:00",
           "event_category": "armed_conflict",
-          "matched_keywords": "missile",
+          "matched_keywords": "war; civil war",
           "competing_categories": "",
           "excluded_evidence": "",
           "sentiment_label": "neutral",
-          "headline": "Trump: North Korea 'Closer Every Day' On Long-Range Missile"
+          "headline": "Four Days Into 2018 And The Resistance Is Surging"
         },
         {
-          "article_id": "bcc18e7d937978e3",
-          "published_at": "2018-01-19 00:00:00+00:00",
+          "article_id": "70268983e559534a",
+          "published_at": "2018-01-04 00:00:00+00:00",
           "event_category": "armed_conflict",
-          "matched_keywords": "offensive",
+          "matched_keywords": "war",
           "competing_categories": "",
           "excluded_evidence": "",
           "sentiment_label": "neutral",
-          "headline": "Trump Appointee Carl Higbie Resigns Following Offensive Comments"
+          "headline": "Mapping A World From Hell"
         },
         {
-          "article_id": "150993798d310420",
-          "published_at": "2018-01-21 00:00:00+00:00",
+          "article_id": "c1a02bc0623e7fce",
+          "published_at": "2018-01-05 00:00:00+00:00",
           "event_category": "armed_conflict",
-          "matched_keywords": "troops",
+          "matched_keywords": "war",
           "competing_categories": "",
           "excluded_evidence": "",
           "sentiment_label": "neutral",
-          "headline": "Department Of Defense Makes Sure Troops Can Watch Football Despite Shutdown"
+          "headline": "She Quit Working For Trump. Now She's Running For Congress To Fight Him."
         },
         {
-          "article_id": "03abe5a995f0b4fc",
-          "published_at": "2018-01-30 00:00:00+00:00",
+          "article_id": "208971865118a3a5",
+          "published_at": "2018-01-08 00:00:00+00:00",
           "event_category": "armed_conflict",
-          "matched_keywords": "offensive",
+          "matched_keywords": "killed",
           "competing_categories": "",
           "excluded_evidence": "",
           "sentiment_label": "neutral",
-          "headline": "Companies Are On A Cheap Charm Offensive For Trump's Tax Bill"
+          "headline": "2017 Shatters Records With $306 Billion In Damages From Climate-Linked Disasters"
         }
       ],
       "sanctions": [
@@ -196,7 +233,7 @@
           "matched_keywords": "sanctions",
           "competing_categories": "",
           "excluded_evidence": "",
-          "sentiment_label": "neutral",
+          "sentiment_label": "positive",
           "headline": "Top Advisors Urge Trump To Waive Iran Sanctions"
         },
         {
@@ -232,6 +269,16 @@
       ],
       "trade_restriction": [
         {
+          "article_id": "e91d1aaa5842284d",
+          "published_at": "2018-01-26 00:00:00+00:00",
+          "event_category": "trade_restriction",
+          "matched_keywords": "trade deal",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "positive",
+          "headline": "Trump Is Still Threatening To Pull Out Of NAFTA \u2013 Except Maybe He Can\u2019t"
+        },
+        {
           "article_id": "310059a90cced28b",
           "published_at": "2018-01-31 00:00:00+00:00",
           "event_category": "trade_restriction",
@@ -260,16 +307,6 @@
           "excluded_evidence": "",
           "sentiment_label": "neutral",
           "headline": "Trump's Tariff Tirade Makes More Sense After You Watch 'Mean Girls'"
-        },
-        {
-          "article_id": "3d998d2716585675",
-          "published_at": "2018-03-02 00:00:00+00:00",
-          "event_category": "trade_restriction",
-          "matched_keywords": "tariff",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "neutral",
-          "headline": "Beer Companies Say Trump\u2019s Aluminum Tariff Will Raise Prices And Hurt The Industry"
         }
       ],
       "energy_or_supply_disruption": [
@@ -284,37 +321,67 @@
           "headline": "Trump Wants To Give Ryan Zinke The Power To Approve Pipelines In National Parks"
         },
         {
-          "article_id": "e6844f7142617955",
-          "published_at": "2018-04-03 00:00:00+00:00",
-          "event_category": "energy_or_supply_disruption",
-          "matched_keywords": "pipeline",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "positive",
-          "headline": "EPA Reportedly Approved Pipeline Project Linked To Lobbyist Renting Room To Pruitt"
-        },
-        {
-          "article_id": "adc51606a8335e0f",
-          "published_at": "2020-04-16 00:00:00+00:00",
-          "event_category": "energy_or_supply_disruption",
-          "matched_keywords": "pipeline",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "positive",
-          "headline": "\u2018Tremendous Victory\u2019 For Wildlife: Federal Judge Invalidates Keystone XL Pipeline Permit"
-        },
-        {
-          "article_id": "d320e64fd4bb2a4f",
-          "published_at": "2021-05-14 00:00:00+00:00",
+          "article_id": "8dc639c94ce4a835",
+          "published_at": "2018-02-22 00:00:00+00:00",
           "event_category": "energy_or_supply_disruption",
           "matched_keywords": "pipeline",
           "competing_categories": "",
           "excluded_evidence": "",
           "sentiment_label": "neutral",
-          "headline": "Colonial Pipeline Reportedly Paid $5 Million Ransom After Hack"
+          "headline": "More Cops In Schools Means More Black Kids In The Criminal Justice System"
+        },
+        {
+          "article_id": "443392ce13d5f50d",
+          "published_at": "2018-03-23 00:00:00+00:00",
+          "event_category": "energy_or_supply_disruption",
+          "matched_keywords": "pipeline",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "neutral",
+          "headline": "Cops Already Patrol These Students' Schools. It Doesn't Make Them Feel Safer."
+        },
+        {
+          "article_id": "e7dfa9f689dd1e29",
+          "published_at": "2018-03-30 00:00:00+00:00",
+          "event_category": "energy_or_supply_disruption",
+          "matched_keywords": "natural gas",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "neutral",
+          "headline": "Report: EPA's Scott Pruitt Lived In Condo Linked to Energy Lobbyist"
         }
       ],
       "diplomatic_development": [
+        {
+          "article_id": "52b87b4b5f945692",
+          "published_at": "2018-01-01 00:00:00+00:00",
+          "event_category": "diplomatic_development",
+          "matched_keywords": "treaty",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "neutral",
+          "headline": "Could The U.S. Pass The EU\u2019s Democracy Test?"
+        },
+        {
+          "article_id": "3a0e0553ac82dc35",
+          "published_at": "2018-01-02 00:00:00+00:00",
+          "event_category": "diplomatic_development",
+          "matched_keywords": "talks",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "negative",
+          "headline": "Tuesday's Morning Email: What Kim Jong Un Is Really Saying With His 'Nuclear Button' Threat"
+        },
+        {
+          "article_id": "ff17263a300751ed",
+          "published_at": "2018-01-02 00:00:00+00:00",
+          "event_category": "diplomatic_development",
+          "matched_keywords": "ambassador",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "neutral",
+          "headline": "Trump Tweets Support For Iranians While Banning Them From The U.S."
+        },
         {
           "article_id": "b99207d47c42beeb",
           "published_at": "2018-01-09 00:00:00+00:00",
@@ -322,38 +389,8 @@
           "matched_keywords": "diplomat",
           "competing_categories": "",
           "excluded_evidence": "",
-          "sentiment_label": "neutral",
+          "sentiment_label": "negative",
           "headline": "Nikki Haley Continues Hallowed Tradition Of The Arrogant, Clueless American Diplomat"
-        },
-        {
-          "article_id": "0f31eb5c0c7e4bba",
-          "published_at": "2018-01-11 00:00:00+00:00",
-          "event_category": "diplomatic_development",
-          "matched_keywords": "ambassador",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "neutral",
-          "headline": "Trump's New Ambassador Finally Tells Dutch He Was Wrong About Muslim 'No-Go' Zones"
-        },
-        {
-          "article_id": "dc2a88eca0b52453",
-          "published_at": "2018-01-12 00:00:00+00:00",
-          "event_category": "diplomatic_development",
-          "matched_keywords": "ambassador",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "neutral",
-          "headline": "U.S. Ambassador To Panama Resigns, Saying He Cannot Serve Trump"
-        },
-        {
-          "article_id": "4c3a7d114787e7fb",
-          "published_at": "2018-01-14 00:00:00+00:00",
-          "event_category": "diplomatic_development",
-          "matched_keywords": "talks",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "neutral",
-          "headline": "Rand Paul Says Calling Trump 'A Racist' Hurts Immigration Talks"
         }
       ],
       "other_or_uncertain": [
@@ -374,18 +411,8 @@
           "matched_keywords": "",
           "competing_categories": "",
           "excluded_evidence": "",
-          "sentiment_label": "neutral",
+          "sentiment_label": "positive",
           "headline": "U.S. Politicians Can Afford To Grow A Spine On Saudi Arabia"
-        },
-        {
-          "article_id": "52b87b4b5f945692",
-          "published_at": "2018-01-01 00:00:00+00:00",
-          "event_category": "other_or_uncertain",
-          "matched_keywords": "",
-          "competing_categories": "",
-          "excluded_evidence": "",
-          "sentiment_label": "neutral",
-          "headline": "Could The U.S. Pass The EU\u2019s Democracy Test?"
         },
         {
           "article_id": "5cf1974118f3fb02",
@@ -396,6 +423,16 @@
           "excluded_evidence": "",
           "sentiment_label": "neutral",
           "headline": "Barack Obama Shares His Favorite Books And Songs From 2017"
+        },
+        {
+          "article_id": "77b7ab785a1093df",
+          "published_at": "2018-01-01 00:00:00+00:00",
+          "event_category": "other_or_uncertain",
+          "matched_keywords": "",
+          "competing_categories": "",
+          "excluded_evidence": "",
+          "sentiment_label": "neutral",
+          "headline": "Donald Trump Rages Against Iran, Pakistan In First Tweets Of 2018"
         }
       ]
     },
@@ -421,6 +458,16 @@
         "headline": "Trump Administration Signals It Is Not Imposing New Sanctions On Russia"
       },
       {
+        "article_id": "e9f36c998d25e35b",
+        "published_at": "2018-01-31 00:00:00+00:00",
+        "event_category": "armed_conflict",
+        "matched_keywords": "war",
+        "competing_categories": "",
+        "excluded_evidence": "",
+        "sentiment_label": "neutral",
+        "headline": "Trump Touts 'Beautiful, Clean Coal' And Fails To Link Disasters To Climate Change"
+      },
+      {
         "article_id": "7e2dea1cd609797b",
         "published_at": "2018-02-05 00:00:00+00:00",
         "event_category": "armed_conflict",
@@ -431,37 +478,67 @@
         "headline": "10 Common-Sense Suggestions For Making Peace, Not War"
       },
       {
+        "article_id": "635562cab9e59730",
+        "published_at": "2018-02-15 00:00:00+00:00",
+        "event_category": "armed_conflict",
+        "matched_keywords": "offensive",
+        "competing_categories": "",
+        "excluded_evidence": "",
+        "sentiment_label": "positive",
+        "headline": "Senate Advances Judicial Nominee Who Can't Say If Racial Bias Exists In The Justice System"
+      },
+      {
         "article_id": "47002d61a2b57642",
         "published_at": "2018-02-21 00:00:00+00:00",
         "event_category": "diplomatic_development",
         "matched_keywords": "talks",
         "competing_categories": "",
         "excluded_evidence": "",
-        "sentiment_label": "neutral",
+        "sentiment_label": "positive",
         "headline": "School Shooting's Survivors Cry As Florida House Rejects Talks On Assault Weapon Ban"
+      }
+    ],
+    "flagged_conditional": [
+      {
+        "article_id": "3f2be6a843901504",
+        "published_at": "2018-01-11 00:00:00+00:00",
+        "event_category": "sanctions",
+        "matched_keywords": "sanctions",
+        "competing_categories": "",
+        "excluded_evidence": "",
+        "sentiment_label": "positive",
+        "headline": "Top Advisors Urge Trump To Waive Iran Sanctions"
       },
       {
-        "article_id": "e88944f34849fe8d",
-        "published_at": "2018-03-19 00:00:00+00:00",
-        "event_category": "armed_conflict",
-        "matched_keywords": "invaded",
+        "article_id": "208bab67f4a8ac43",
+        "published_at": "2018-01-20 00:00:00+00:00",
+        "event_category": "diplomatic_development",
+        "matched_keywords": "negotiations",
         "competing_categories": "",
         "excluded_evidence": "",
         "sentiment_label": "neutral",
-        "headline": "Americans Say 2-to-1 That We Never Should Have Invaded Iraq"
+        "headline": "Shutdown Stalemate As Immigration Negotiations Break Down"
       },
       {
-        "article_id": "6f8f0544ab459e08",
-        "published_at": "2020-04-13 00:00:00+00:00",
+        "article_id": "5ca8c4db1936ba9a",
+        "published_at": "2018-01-23 00:00:00+00:00",
         "event_category": "armed_conflict",
         "matched_keywords": "war",
         "competing_categories": "",
         "excluded_evidence": "",
         "sentiment_label": "neutral",
-        "headline": "A Pandemic Is Not A War"
-      }
-    ],
-    "flagged_conditional": [
+        "headline": "Senator Tammy Duckworth Makes Historic Pregnancy Announcement"
+      },
+      {
+        "article_id": "54d38ace26fef2c9",
+        "published_at": "2018-02-07 00:00:00+00:00",
+        "event_category": "diplomatic_development",
+        "matched_keywords": "secretary of state",
+        "competing_categories": "",
+        "excluded_evidence": "",
+        "sentiment_label": "negative",
+        "headline": "Rex Tillerson Says Russia Is Already Trying To Meddle In 2018 Midterms"
+      },
       {
         "article_id": "e381f88f051b86b3",
         "published_at": "2018-02-07 00:00:00+00:00",
@@ -481,68 +558,68 @@
         "excluded_evidence": "",
         "sentiment_label": "negative",
         "headline": "Jeff Sessions Launches Effort To Better Combat Global Cyber Threats"
-      },
-      {
-        "article_id": "f9898a50d36242eb",
-        "published_at": "2018-02-21 00:00:00+00:00",
-        "event_category": "diplomatic_development",
-        "matched_keywords": "talks",
-        "competing_categories": "",
-        "excluded_evidence": "",
-        "sentiment_label": "neutral",
-        "headline": "Pence Planned Secret Talks With North Korea, But Meeting Was Called Off"
-      },
-      {
-        "article_id": "0c14ac5a1e5a4c97",
-        "published_at": "2018-03-05 00:00:00+00:00",
-        "event_category": "trade_restriction",
-        "matched_keywords": "tariff",
-        "competing_categories": "diplomatic_development",
-        "excluded_evidence": "",
-        "sentiment_label": "negative",
-        "headline": "Trump Puts Pressure On NAFTA Talks With More Tariff Threats"
-      },
-      {
-        "article_id": "c03d295f4a7baaf0",
-        "published_at": "2018-03-09 00:00:00+00:00",
-        "event_category": "trade_restriction",
-        "matched_keywords": "tariffs",
-        "competing_categories": "",
-        "excluded_evidence": "",
-        "sentiment_label": "neutral",
-        "headline": "Trump's Tariffs Could Make These Popular Products More Expensive"
-      },
-      {
-        "article_id": "5c02c3af5864513c",
-        "published_at": "2018-04-04 00:00:00+00:00",
-        "event_category": "armed_conflict",
-        "matched_keywords": "war",
-        "competing_categories": "",
-        "excluded_evidence": "",
-        "sentiment_label": "neutral",
-        "headline": "Could The Cold War Return With A Vengeance?"
       }
     ],
     "competing_categories": [
       {
-        "article_id": "0c14ac5a1e5a4c97",
-        "published_at": "2018-03-05 00:00:00+00:00",
-        "event_category": "trade_restriction",
-        "matched_keywords": "tariff",
-        "competing_categories": "diplomatic_development",
+        "article_id": "4fd295cd288859ab",
+        "published_at": "2018-01-17 00:00:00+00:00",
+        "event_category": "armed_conflict",
+        "matched_keywords": "missile",
+        "competing_categories": "sanctions",
         "excluded_evidence": "",
-        "sentiment_label": "negative",
-        "headline": "Trump Puts Pressure On NAFTA Talks With More Tariff Threats"
+        "sentiment_label": "neutral",
+        "headline": "Trump: North Korea 'Closer Every Day' On Long-Range Missile"
       },
       {
-        "article_id": "5f5eb551ababf5a2",
-        "published_at": "2022-03-15 00:00:00+00:00",
+        "article_id": "652521fa191af976",
+        "published_at": "2018-01-31 00:00:00+00:00",
+        "event_category": "armed_conflict",
+        "matched_keywords": "bombing",
+        "competing_categories": "diplomatic_development",
+        "excluded_evidence": "",
+        "sentiment_label": "neutral",
+        "headline": "Report: Trump Scrapped South Korea Envoy Pick Over Split On Bombing North"
+      },
+      {
+        "article_id": "7ecdb3bbadbe68ac",
+        "published_at": "2018-02-12 00:00:00+00:00",
         "event_category": "armed_conflict",
         "matched_keywords": "war",
         "competing_categories": "diplomatic_development",
         "excluded_evidence": "",
+        "sentiment_label": "negative",
+        "headline": "South Korea To Help Reunite More Families Divided By Korean War"
+      },
+      {
+        "article_id": "0c14ac5a1e5a4c97",
+        "published_at": "2018-03-05 00:00:00+00:00",
+        "event_category": "trade_restriction",
+        "matched_keywords": "tariff; tariffs; trade deal",
+        "competing_categories": "diplomatic_development",
+        "excluded_evidence": "",
         "sentiment_label": "neutral",
-        "headline": "Biden To Travel To Europe For NATO Summit On Russia\u2019s War On Ukraine"
+        "headline": "Trump Puts Pressure On NAFTA Talks With More Tariff Threats"
+      },
+      {
+        "article_id": "9ae0e6b10bc521d1",
+        "published_at": "2018-03-05 00:00:00+00:00",
+        "event_category": "armed_conflict",
+        "matched_keywords": "combat",
+        "competing_categories": "diplomatic_development",
+        "excluded_evidence": "",
+        "sentiment_label": "neutral",
+        "headline": "State Department Has Spent None Of The $120 Million Allocated To Fight Russian Interference"
+      },
+      {
+        "article_id": "2d8d9d196dcd1be0",
+        "published_at": "2018-03-23 00:00:00+00:00",
+        "event_category": "armed_conflict",
+        "matched_keywords": "invasion",
+        "competing_categories": "diplomatic_development",
+        "excluded_evidence": "",
+        "sentiment_label": "neutral",
+        "headline": "Trump Abandons His Anti-Iraq Campaign Stance And Hires A Key Warmonger"
       }
     ],
     "suppressed_evidence": [

@@ -27,7 +27,7 @@ TEXT_SCOPES = ("headline", "headline+description")
 SENTIMENT_MODES = ("lexicon", "finbert")
 
 #: Model families implemented for the Phase 3 baseline (one, deliberately).
-MODEL_TYPES = ("logistic_regression",)
+MODEL_TYPES = ("logistic_regression", "gradient_boosting", "ensemble")
 
 #: Metrics allowed when choosing the regularisation strength on validation data.
 SELECTION_METRICS = ("balanced_accuracy", "f1", "accuracy")

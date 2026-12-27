@@ -55,7 +55,8 @@ from ..features.technical_indicators import (
 from ..nlp.classify_news import classified_path
 from .train_baseline import (
     classification_metrics,
-    fit_logistic,
+    feature_weights,
+    fit_model,
     majority_class,
     probabilities,
 )
@@ -92,8 +93,13 @@ def _select_and_fit(
     best_c = None
     best_score = None
     for c in config.model.c_values:
-        candidate = fit_logistic(
-            train_features, train_target, c=c, max_iter=config.model.max_iter, seed=config.project.random_seed
+        candidate = fit_model(
+            train_features,
+            train_target,
+            model_type=config.model.type,
+            c=c,
+            max_iter=config.model.max_iter,
+            seed=config.project.random_seed,
         )
         candidate_metrics = classification_metrics(
             validation_target,
@@ -109,16 +115,18 @@ def _select_and_fit(
 
     fit_features = pd.concat([train_features, validation_features])
     fit_target = pd.concat([train_target, validation_target])
-    final_model = fit_logistic(
-        fit_features, fit_target, c=best_c, max_iter=config.model.max_iter, seed=config.project.random_seed
+    final_model = fit_model(
+        fit_features,
+        fit_target,
+        model_type=config.model.type,
+        c=best_c,
+        max_iter=config.model.max_iter,
+        seed=config.project.random_seed,
     )
 
     test_probability = probabilities(final_model, test_features)
     test_prediction = pd.Series(final_model.predict(test_features), index=test_features.index)
-    coefficients = {
-        column: round(float(value), 6)
-        for column, value in zip(feature_columns, final_model.named_steps["model"].coef_[0])
-    }
+    coefficients = feature_weights(final_model, feature_columns)
     return {
         "feature_columns": list(feature_columns),
         "selection_metric": config.model.selection_metric,

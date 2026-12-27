@@ -1,0 +1,179 @@
+{
+  "generated_at_utc": "2026-12-27T18:20:28Z",
+  "model_type": "ensemble",
+  "trained_on": "SPY (2018-03-15..2022-04-11) + HuffPost POLITICS",
+  "unseen_news": {
+    "source": "heegyu/news-category-dataset (WORLD NEWS + BUSINESS)",
+    "articles": 1825,
+    "text_scope": "headline+description"
+  },
+  "test_period": {
+    "sessions": 182,
+    "first_session": "2022-04-12",
+    "last_session": "2022-12-30"
+  },
+  "datasets": [
+    {
+      "symbol": "SPY",
+      "description": "S&P 500 ETF (same index, unseen World News & Business headlines)",
+      "market_only": {
+        "rows": 182,
+        "accuracy": 0.483516,
+        "balanced_accuracy": 0.519231,
+        "precision_positive": 0.441176,
+        "recall_positive": 0.769231,
+        "f1_positive": 0.560748,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            28,
+            76
+          ],
+          "rows_true_positive_col_predicted": [
+            18,
+            60
+          ]
+        },
+        "predicted_positive": 136,
+        "actual_positive": 78,
+        "roc_auc": 0.527244
+      },
+      "market_plus_news": {
+        "rows": 182,
+        "accuracy": 0.532967,
+        "balanced_accuracy": 0.544872,
+        "precision_positive": 0.466667,
+        "recall_positive": 0.628205,
+        "f1_positive": 0.535519,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            48,
+            56
+          ],
+          "rows_true_positive_col_predicted": [
+            29,
+            49
+          ]
+        },
+        "predicted_positive": 105,
+        "actual_positive": 78,
+        "roc_auc": 0.550419
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "description": "Nasdaq-100 ETF (unseen ticker + unseen World News & Business headlines)",
+      "market_only": {
+        "rows": 182,
+        "accuracy": 0.516484,
+        "balanced_accuracy": 0.547244,
+        "precision_positive": 0.475177,
+        "recall_positive": 0.82716,
+        "f1_positive": 0.603604,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            27,
+            74
+          ],
+          "rows_true_positive_col_predicted": [
+            14,
+            67
+          ]
+        },
+        "predicted_positive": 141,
+        "actual_positive": 81,
+        "roc_auc": 0.512407
+      },
+      "market_plus_news": {
+        "rows": 182,
+        "accuracy": 0.527473,
+        "balanced_accuracy": 0.540032,
+        "precision_positive": 0.477477,
+        "recall_positive": 0.654321,
+        "f1_positive": 0.552083,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            43,
+            58
+          ],
+          "rows_true_positive_col_predicted": [
+            28,
+            53
+          ]
+        },
+        "predicted_positive": 111,
+        "actual_positive": 81,
+        "roc_auc": 0.547121
+      }
+    },
+    {
+      "symbol": "XLE",
+      "description": "Energy Select Sector ETF (unseen sector ticker + unseen World News & Business headlines)",
+      "market_only": {
+        "rows": 182,
+        "accuracy": 0.505495,
+        "balanced_accuracy": 0.497317,
+        "precision_positive": 0.54717,
+        "recall_positive": 0.58,
+        "f1_positive": 0.563107,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            34,
+            48
+          ],
+          "rows_true_positive_col_predicted": [
+            42,
+            58
+          ]
+        },
+        "predicted_positive": 106,
+        "actual_positive": 100,
+        "roc_auc": 0.479512
+      },
+      "market_plus_news": {
+        "rows": 182,
+        "accuracy": 0.478022,
+        "balanced_accuracy": 0.486585,
+        "precision_positive": 0.533333,
+        "recall_positive": 0.4,
+        "f1_positive": 0.457143,
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1
+          ],
+          "rows_true_negative_col_predicted": [
+            47,
+            35
+          ],
+          "rows_true_positive_col_predicted": [
+            60,
+            40
+          ]
+        },
+        "predicted_positive": 75,
+        "actual_positive": 100,
+        "roc_auc": 0.486463
+      }
+    }
+  ]
+}

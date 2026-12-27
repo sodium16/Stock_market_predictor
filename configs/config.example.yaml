@@ -45,7 +45,7 @@ nlp:
   # later step, not a default dependency.
   # "headline" classifies the headline only (documented Phase 2 limitation);
   # "headline+description" also uses the source's short description.
-  text_scope: "headline"
+  text_scope: "headline+description"
   taxonomy_version: "1.1"
   sentiment_mode: "lexicon"
   # Size and seed of the deterministic, stratified review sheet the team labels by hand.
@@ -75,8 +75,8 @@ splits:
 model:
   # One model family for the baseline; Phase 4 reuses it with news features added so
   # the market-only and market+news runs stay comparable.
-  type: "logistic_regression"
-  c_values: [0.01, 0.1, 1.0, 10.0]
+  type: "ensemble"
+  c_values: [0.01, 0.03, 0.1]
   max_iter: 2000
   selection_metric: "balanced_accuracy"
 
