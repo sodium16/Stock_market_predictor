@@ -154,6 +154,9 @@ Newest first. Every substantive action gets an entry: date, what changed, files 
 
 ### 2026-12-28
 
+- **Made the Next.js frontend 100% self-contained for Vercel Free deployment (no external AWS/Python server required).**
+  - **What changed:** Exported all 9 read-only API payloads (`live-replay`, `recent-replay`, `market`, `news`, `predictions`, `models`, `simulation`, `unseen-transfer`, `methodology`) into `frontend/src/data/api/*.json`; added `frontend/src/app/api/[...path]/route.ts` using static `import()` loaders with full `limit`/`offset`/`event_category`/`sentiment_label` query parity; updated `frontend/next.config.mjs` so rewrites only trigger when `NEXT_PUBLIC_API_URL` is explicitly set. Kept `deploy/aws_deploy_backend.sh` untouched as requested.
+  - **Verified:** `pnpm --dir frontend exec tsc --noEmit` (0 errors) and `vercel build --cwd frontend --yes` (`"status": "ok"`, 12/12 pages + `ƒ /api/[...path]` built and bundled cleanly).
 - **Added single-script AWS EC2 backend deployment script (`deploy/aws_deploy_backend.sh`).**
   - **What changed:** Created `deploy/aws_deploy_backend.sh` (LF line endings; supports Ubuntu/Debian `apt-get` and Amazon Linux 2023 `dnf`) to set up `.venv`, install the pinned Flask API runtime dependencies + `gunicorn==23.0.0`, configure a `systemd` service (`stock-predictor-api`), reverse-proxy port `80` via `nginx`, and verify health on `127.0.0.1:5000` and `127.0.0.1:80` for Vercel `NEXT_PUBLIC_API_URL` rewrites (`frontend/next.config.mjs`).
   - **Verified:** Checked LF line endings (`has_crlf: False`); no Python/TS code modified since the `261 passed` `pytest` and `0 errors` `tsc --noEmit` verification.
