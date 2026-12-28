@@ -70,7 +70,7 @@ export default function PredictionsPage() {
               name: "Chance of up day (market only)",
               type: "scatter",
               mode: "lines",
-              line: { color: palette.secondary, width: 1.8, dash: "dot" },
+              line: { color: palette.chartMarket, width: 1.8, dash: "solid" },
             },
             {
               x: dates,
@@ -78,7 +78,7 @@ export default function PredictionsPage() {
               name: "Chance of up day (with news)",
               type: "scatter",
               mode: "lines",
-              line: { color: palette.accent, width: 2 },
+              line: { color: palette.chartNews, width: 2, dash: "dash" },
             },
           ]}
           layout={buildLayout("Percent", {
@@ -93,7 +93,7 @@ export default function PredictionsPage() {
                 x1: 1,
                 y0: 50,
                 y1: 50,
-                line: { color: palette.ink, width: 1, dash: "dash" },
+                line: { color: palette.chartBaseline, width: 1, dash: "dot" },
               },
             ],
           })}

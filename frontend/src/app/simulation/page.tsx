@@ -24,8 +24,6 @@ interface SimulationPayload {
   rows: Array<{ strategy: string; session_date: string; portfolio_value: number }>;
 }
 
-const AGENT_SHADES = ["#2450B2", "#4E78CE", "#7EA6F0"];
-
 export default function SimulationPage() {
   const palette = useThemeColors();
   const [data, setData] = useState<SimulationPayload | null>(null);
@@ -67,9 +65,10 @@ export default function SimulationPage() {
   }
 
   let agentIdx = 0;
+  const agentShades = [palette.chartMarket, palette.chartNews, palette.accent];
   const traces: Record<string, unknown>[] = Object.entries(grouped).map(([name, rows]) => {
-    const isAgent = name.startsWith("ppo_");
-    const color = isAgent ? AGENT_SHADES[agentIdx++ % AGENT_SHADES.length] : palette.secondary;
+    const isAgent = name.startsWith("ppo_") || name === "confidence_scaled";
+    const color = isAgent ? agentShades[agentIdx++ % agentShades.length] : palette.chartBaseline;
     return {
       x: rows.map((r) => r.session_date),
       y: rows.map((r) => r.portfolio_value),
@@ -79,7 +78,7 @@ export default function SimulationPage() {
       line: {
         color,
         width: isAgent ? 2.2 : 1.5,
-        dash: isAgent ? "solid" : name === "buy_and_hold" ? "dash" : "dot",
+        dash: isAgent ? "solid" : "dot",
       },
     };
   });
@@ -92,7 +91,7 @@ export default function SimulationPage() {
       name: "Cash",
       type: "scatter",
       mode: "lines",
-      line: { color: palette.divider, width: 1.4, dash: "dot" },
+      line: { color: palette.chartBaseline, width: 1.4, dash: "dot" },
     });
   }
 
@@ -136,7 +135,7 @@ export default function SimulationPage() {
                   <td>{strategyLabel(s.strategy)}</td>
                   <td className="num">{money(s.final_value)}</td>
                   <td className={`num ${s.total_return >= 0 ? "up-text" : "down-text"}`}>
-                    {(s.total_return > 0 ? "+" : "") + pct(s.total_return)}
+                    {(s.total_return >= 0 ? "↑ +" : "↓ ") + pct(s.total_return)}
                   </td>
                   <td className="num">
                     {s.sharpe_ratio !== null ? s.sharpe_ratio.toFixed(2) : "—"}

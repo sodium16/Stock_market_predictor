@@ -109,7 +109,7 @@ export default function ModelsPage() {
               mode: "markers+text",
               text: rows.map((r) => r.val.toFixed(3)),
               textposition: "top center",
-              marker: { size: 12, color: palette.accent },
+              marker: { size: 12, color: palette.chartMarket },
               name: "Balanced accuracy",
             },
           ]}
@@ -126,7 +126,7 @@ export default function ModelsPage() {
                 y1: 1,
                 x0: 0.5,
                 x1: 0.5,
-                line: { color: palette.secondary, width: 1.5, dash: "dash" },
+                line: { color: palette.chartBaseline, width: 1.5, dash: "dot" },
               },
             ],
           })}

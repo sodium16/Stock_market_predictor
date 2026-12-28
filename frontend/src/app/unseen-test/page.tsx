@@ -134,14 +134,14 @@ export default function UnseenTestPage() {
               y: data.datasets.map((d) => d.market_only.balanced_accuracy),
               name: "Market-only balanced accuracy",
               type: "bar",
-              marker: { color: palette.secondary },
+              marker: { color: palette.chartMarket },
             },
             {
               x: data.datasets.map((d) => d.symbol),
               y: data.datasets.map((d) => d.market_plus_news.balanced_accuracy),
               name: "With unseen news balanced accuracy",
               type: "bar",
-              marker: { color: palette.accent },
+              marker: { color: palette.chartNews },
             },
             {
               x: data.datasets.map((d) => d.symbol),
@@ -165,7 +165,7 @@ export default function UnseenTestPage() {
                 x1: 1,
                 y0: 0.5,
                 y1: 0.5,
-                line: { color: palette.ink, width: 1.2, dash: "dash" },
+                line: { color: palette.chartBaseline, width: 1.2, dash: "dot" },
               },
             ],
           })}

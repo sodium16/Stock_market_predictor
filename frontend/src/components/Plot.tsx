@@ -6,22 +6,32 @@ export function useThemeColors() {
   const read = () => {
     if (typeof window === "undefined") {
       return {
-        ink: "#16202A",
-        secondary: "#52606D",
-        divider: "#D5DBE1",
-        accent: "#2450B2",
-        up: "#0F7B5F",
-        down: "#B4382F",
+        ink: "#E8EDF2",
+        secondary: "#A7B4C0",
+        divider: "#2C3743",
+        accent: "#7EA6F0",
+        up: "#4CC39B",
+        down: "#F0847A",
+        chartMarket: "#7EA6F0",
+        chartNews: "#B197FC",
+        chartBaseline: "#A7B4C0",
+        chartGrid: "#2C3743",
       };
     }
     const styles = getComputedStyle(document.documentElement);
+    const get = (name: string, fallback: string) =>
+      styles.getPropertyValue(name).trim() || fallback;
     return {
-      ink: styles.getPropertyValue("--ink").trim() || "#16202A",
-      secondary: styles.getPropertyValue("--secondary").trim() || "#52606D",
-      divider: styles.getPropertyValue("--divider").trim() || "#D5DBE1",
-      accent: styles.getPropertyValue("--accent").trim() || "#2450B2",
-      up: styles.getPropertyValue("--up").trim() || "#0F7B5F",
-      down: styles.getPropertyValue("--down").trim() || "#B4382F",
+      ink: get("--text", "#E8EDF2"),
+      secondary: get("--text-muted", "#A7B4C0"),
+      divider: get("--border", "#2C3743"),
+      accent: get("--accent", "#7EA6F0"),
+      up: get("--up", "#4CC39B"),
+      down: get("--down", "#F0847A"),
+      chartMarket: get("--chart-market", "#7EA6F0"),
+      chartNews: get("--chart-news", "#B197FC"),
+      chartBaseline: get("--chart-baseline", "#A7B4C0"),
+      chartGrid: get("--chart-grid", "#2C3743"),
     };
   };
 
@@ -32,7 +42,15 @@ export function useThemeColors() {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => setPalette(read());
     mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    const obs = new MutationObserver(() => setPalette(read()));
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => {
+      mq.removeEventListener("change", onChange);
+      obs.disconnect();
+    };
   }, []);
 
   return palette;
@@ -105,13 +123,13 @@ export function Plot({
         font: { ...(layout.font as object), color: palette.secondary },
         xaxis: {
           ...(layout.xaxis as object),
-          gridcolor: palette.divider,
+          gridcolor: palette.chartGrid,
           linecolor: palette.divider,
           spikecolor: palette.divider,
         },
         yaxis: {
           ...(layout.yaxis as object),
-          gridcolor: palette.divider,
+          gridcolor: palette.chartGrid,
           zerolinecolor: palette.divider,
           spikecolor: palette.divider,
         },
@@ -119,7 +137,7 @@ export function Plot({
           ? {
               yaxis2: {
                 ...(layout.yaxis2 as object),
-                gridcolor: palette.divider,
+                gridcolor: palette.chartGrid,
                 zerolinecolor: palette.divider,
               },
             }

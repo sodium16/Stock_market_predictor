@@ -209,13 +209,13 @@ export function LiveReplay({
             name: "Future path",
             type: "scatter",
             mode: "lines",
-            line: { color: palette.secondary, width: 1.5, dash: "dot" },
+            line: { color: palette.chartBaseline, width: 1.5, dash: "dot" },
             hoverinfo: "skip",
           },
         ]
       : []),
     candleTrace,
-    tradeTrace(execBuys, "Buy", palette.accent),
+    tradeTrace(execBuys, "Buy", palette.chartMarket),
     tradeTrace(execSells, "Sell", palette.down),
     tradeTrace(execStopLoss, "Stop loss", palette.down),
     tradeTrace(execTakeProfit, "Take profit", palette.up),
@@ -228,7 +228,7 @@ export function LiveReplay({
       name: strategyLabel(activeStrat),
       type: "scatter",
       mode: "lines",
-      line: { color: palette.accent, width: 2.2 },
+      line: { color: palette.chartMarket, width: 2.2, dash: "solid" },
     },
     ...(activeStrat !== "buy_and_hold" && buyHoldWindow.length > 0
       ? [
@@ -238,7 +238,7 @@ export function LiveReplay({
             name: "Buy and hold",
             type: "scatter",
             mode: "lines",
-            line: { color: palette.secondary, width: 1.5, dash: "dash" },
+            line: { color: palette.chartBaseline, width: 1.5, dash: "dot" },
           },
         ]
       : []),
@@ -248,7 +248,7 @@ export function LiveReplay({
       name: "Cash",
       type: "scatter",
       mode: "lines",
-      line: { color: palette.divider, width: 1.2, dash: "dot" },
+      line: { color: palette.chartBaseline, width: 1.2, dash: "dot" },
       hoverinfo: "skip",
     },
   ];
@@ -425,7 +425,7 @@ export function LiveReplay({
                 </h2>
                 {netPnl !== null && netPnlPct !== null && (
                   <span className={`label ${netPnl >= 0 ? "up-text" : "down-text"}`}>
-                    {(netPnl >= 0 ? "+" : "") + money(netPnl)} (
+                    {(netPnl >= 0 ? "↑ +" : "↓ ") + money(netPnl)} (
                     {(netPnlPct >= 0 ? "+" : "") + pct(netPnlPct)})
                   </span>
                 )}

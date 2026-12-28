@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,8 +10,10 @@ import {
   Compass,
   FlaskConical,
   GitCompare,
+  Moon,
   Newspaper,
   PlayCircle,
+  Sun,
   Target,
   Wallet,
 } from "lucide-react";
@@ -31,6 +34,27 @@ const DATA_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("theme");
+    const initial: "light" | "dark" =
+      saved === "light" || saved === "dark"
+        ? saved
+        : window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark";
+    setTheme(initial);
+    document.documentElement.dataset.theme = initial;
+  }, []);
+
+  const toggleTheme = () => {
+    const next: "light" | "dark" = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("theme", next);
+  };
+
   return (
     <div className="navbar-wrap">
       <nav className="navbar" aria-label="Dashboard pages">
@@ -70,7 +94,23 @@ export function Navbar() {
             Methodology
           </Link>
         </div>
-        <span className="sim-tag">Simulated</span>
+        <div className="nav-right">
+          <button
+            type="button"
+            className="btn icon-inline"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+          >
+            {theme === "light" ? (
+              <Moon size={14} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Sun size={14} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            {theme === "light" ? "Dark" : "Light"}
+          </button>
+          <span className="sim-tag">Simulated</span>
+        </div>
       </nav>
     </div>
   );

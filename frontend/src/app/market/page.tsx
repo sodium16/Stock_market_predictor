@@ -158,7 +158,7 @@ export default function MarketPage() {
               type: "scatter",
               mode: "lines",
               name: "20-day return (%)",
-              line: { color: palette.accent, width: 1.8 },
+              line: { color: palette.chartMarket, width: 1.8 },
             },
           ]}
           layout={buildLayout("Percent", {
@@ -172,7 +172,7 @@ export default function MarketPage() {
                 x1: 1,
                 y0: 0,
                 y1: 0,
-                line: { color: palette.secondary, width: 1, dash: "dash" },
+                line: { color: palette.chartBaseline, width: 1, dash: "dot" },
               },
             ],
           })}
@@ -197,7 +197,7 @@ export default function MarketPage() {
               type: "scatter",
               mode: "lines",
               name: "RSI (14)",
-              line: { color: palette.accent, width: 1.8 },
+              line: { color: palette.chartMarket, width: 1.8 },
             },
           ]}
           layout={buildLayout("RSI", {
@@ -212,7 +212,7 @@ export default function MarketPage() {
                 x1: 1,
                 y0: 30,
                 y1: 30,
-                line: { color: palette.up, width: 1, dash: "dash" },
+                line: { color: palette.up, width: 1, dash: "dot" },
               },
               {
                 type: "line",
@@ -221,7 +221,7 @@ export default function MarketPage() {
                 x1: 1,
                 y0: 70,
                 y1: 70,
-                line: { color: palette.down, width: 1, dash: "dash" },
+                line: { color: palette.down, width: 1, dash: "dot" },
               },
             ],
           })}
