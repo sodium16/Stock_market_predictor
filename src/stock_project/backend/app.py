@@ -88,7 +88,7 @@ def create_app(config: Config | None = None, *, root: Path | str | None = None) 
             {
                 "service": "stock-predictor-api",
                 "read_only": True,
-                "endpoints": ["/live-replay", "/market", "/news", "/predictions", "/models", "/simulation", "/unseen-transfer", "/methodology"],
+                "endpoints": ["/live-replay", "/recent-replay", "/market", "/news", "/predictions", "/models", "/simulation", "/unseen-transfer", "/methodology"],
             }
         )
 
@@ -125,6 +125,10 @@ def create_app(config: Config | None = None, *, root: Path | str | None = None) 
                 "news": _records(news_frame.head(1500)),
             }
         )
+
+    @app.get("/recent-replay")
+    def recent_replay():
+        return jsonify(_report(base, "recent_30d_replay.json"))
 
     @app.get("/market")
     def market():

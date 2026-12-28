@@ -482,6 +482,34 @@ export function LiveReplay({
                 curStratRow?.reason
               )}
             </p>
+            <div className="divider-top" style={{ marginTop: 12, paddingTop: 12 }}>
+              <p className="label" style={{ marginBottom: 6 }}>
+                News seen before open
+              </p>
+              {seenByModel.length === 0 ? (
+                <p className="label" style={{ marginBottom: 0 }}>
+                  No news in the 7-day pre-open window.
+                </p>
+              ) : (
+                <ul className="news-list">
+                  {seenByModel.slice(0, 3).map((n) => {
+                    const sent = n.sentiment_label ? sentimentLabel(n.sentiment_label) : null;
+                    const cat = n.event_category ? categoryLabel(n.event_category) : null;
+                    const tone =
+                      sent === "Positive" ? "up" : sent === "Negative" ? "down" : "";
+                    return (
+                      <li key={n.article_id} style={{ padding: "6px 0" }}>
+                        <div style={{ fontSize: "13px" }}>{n.headline}</div>
+                        <div className="news-tags">
+                          {sent && <span className={`tag ${tone}`}>{sent}</span>}
+                          {cat && <span className="tag">{cat}</span>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
 
           <div className="divider-top">

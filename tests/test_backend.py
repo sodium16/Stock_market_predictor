@@ -48,6 +48,7 @@ def phase7_root(tmp_path: Path, config_path: Path) -> Path:
     strategy = {"strategy": "ppo_seed_0", "sessions": 1, "final_value": 1000.0, "total_return": 0.0, "number_of_trades": 0, "total_transaction_costs": 0.0, "max_drawdown": 0.0, "sharpe_ratio": None, "seed": 0}
     write_json(tmp_path, "phase6_rl_report.json", {"environment": {"actions": {"hold": 0}}, "protocol": {"seeds": [0]}, "selection": {"selected": {"name": "ppo"}}, "test": {"period": {"sessions": 1, "first_session": "2022-01-03", "last_session": "2022-01-03"}, "agent": {"per_seed": [strategy], "aggregate": {"mean_total_return": 0.0}}, "benchmarks": {}}, "limitations": ["stochastic"]})
     write_json(tmp_path, "unseen_transfer_report.json", {"model_type": "ensemble", "trained_on": "SPY", "unseen_news": {"source": "huffpost", "articles": 1, "text_scope": "headline+description"}, "test_period": {"sessions": 1, "first_session": "2022-01-03", "last_session": "2022-01-03"}, "datasets": [{"symbol": "QQQ", "description": "Nasdaq-100", "market_only": {"rows": 1, "accuracy": 0.5, "balanced_accuracy": 0.5, "roc_auc": 0.5}, "market_plus_news": {"rows": 1, "accuracy": 0.6, "balanced_accuracy": 0.6, "roc_auc": 0.6}}]})
+    write_json(tmp_path, "recent_30d_replay.json", {"instrument": "SPY", "period": {"sessions": 1, "first_session": "2026-11-12", "last_session": "2026-12-24"}, "timeline": [{"session_date": "2026-12-24", "close": 590.0}], "simulation": [], "news": []})
     return tmp_path
 
 
@@ -114,6 +115,15 @@ def test_live_replay_endpoint_serves_joined_saved_artifacts(client):
     assert client.post("/live-replay").status_code == 405
 
 
+def test_recent_replay_endpoint_is_read_only_and_serves_saved_artifact(client):
+    response = client.get("/recent-replay")
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["instrument"] == "SPY"
+    assert payload["period"]["sessions"] == 1
+    assert client.post("/recent-replay").status_code == 405
+
+
 def test_unseen_transfer_endpoint_is_read_only_and_serves_saved_report(client):
     response = client.get("/unseen-transfer")
     assert response.status_code == 200
@@ -130,7 +140,7 @@ def test_nextjs_frontend_has_dedicated_pages_and_responsible_use_copy():
     for page_rel in ("page.tsx", "replay/page.tsx", "market/page.tsx", "news/page.tsx", "predictions/page.tsx", "models/page.tsx", "simulation/page.tsx", "unseen-test/page.tsx", "methodology/page.tsx"):
         assert (app_dir / page_rel).exists()
     sources = "\n".join(p.read_text(encoding="utf-8") for p in (frontend / "src").rglob("*.ts*"))
-    for route in ("/live-replay", "/market", "/news", "/predictions", "/models", "/simulation", "/unseen-transfer", "/methodology"):
+    for route in ("/live-replay", "/recent-replay", "/market", "/news", "/predictions", "/models", "/simulation", "/unseen-transfer", "/methodology"):
         assert route in sources
     assert "not a trading signal" in sources
     assert "<table>" in sources
